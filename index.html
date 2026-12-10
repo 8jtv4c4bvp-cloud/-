@@ -1175,9 +1175,9 @@ body[data-typefont="large"] .stat .v{font-size:20px}
   </div>
   <div class="topbar-sub">
     <div class="topbar-sub-inner">
-      <div class="mode-switch" role="group" aria-label="화면 전환">
-        <button id="modePastor" class="on" type="button">목회자 보기</button>
-        <button id="modeMember" type="button">성도 쪽지 체험</button>
+      <div class="mode-switch" role="group" aria-label="역할 선택">
+        <button id="modePastor" class="on" type="button">🕊️ 목회자용</button>
+        <button id="modeMember" type="button">🙏 성도용</button>
       </div>
       <div class="sub-actions">
         <button class="btn small" id="btnBlur" type="button" title="성도 이름·메모·대화를 즉시 흐리게 가립니다">🙈 화면 가리기</button>
@@ -1510,9 +1510,10 @@ body[data-typefont="large"] .stat .v{font-size:20px}
       <span class="bar"></span>
       <span class="bar"></span>
     </span>
-    <span class="bgm-label" id="bgmStatus">어쿠스틱 트리오 · OFF</span>
+    <span class="bgm-label" id="bgmStatus">재즈 연주곡 · OFF</span>
   </button>
   <button id="bgmTrackBtn" class="bgm-track-btn" type="button">곡 변경</button>
+  <audio id="jazzAudio" src="./jazz-bgm.mp3" loop preload="none"></audio>
 </div>
 <script>
 (function(){
@@ -2224,12 +2225,16 @@ function issueCoupon(m){
 function naverMapUrl(name){
   return 'https://map.naver.com/p/search/' + encodeURIComponent(String(name || '').trim() || '심방');
 }
-function safeMapUrl(u, name){
+function kakaoMapUrl(name){
+  return 'https://map.kakao.com/link/search/' + encodeURIComponent(String(name || '').trim() || '심방');
+}
+function safeMapUrl(u, name, provider){
   var s = String(u || '').trim();
   if(/^https?:\/\//i.test(s)) return s;
-  return naverMapUrl(name);
+  return provider === 'kakao' ? kakaoMapUrl(name) : naverMapUrl(name);
 }
 function isNaverUrl(u){ return /^https?:\/\/(map\.naver\.com|naver\.me|m\.map\.naver\.com)\//i.test(String(u || '')); }
+function isKakaoUrl(u){ return /^https?:\/\/(map\.kakao\.com|kko\.to|place\.map\.kakao\.com)\//i.test(String(u || '')); }
 
 /* =========================================================
    v4 — 긴급 심방 SOS : 실시간 알림 · 현장 출동 연계
@@ -2376,15 +2381,21 @@ function mapPinSvg(){
 }
 function placeCardHtml(p){
   if(!p) return '';
-  var url = safeMapUrl(p.url, p.name);
+  var url = safeMapUrl(p.url, p.name, p.provider);
+  var nUrl = isNaverUrl(url) ? url : naverMapUrl(p.name);
+  var kUrl = isKakaoUrl(url) ? url : kakaoMapUrl(p.name);
+  var chip = isKakaoUrl(url) ? 'KAKAO MAP' : (isNaverUrl(url) ? 'NAVER MAP' : 'MAP LINK');
   return '<div class="place-card" data-place="' + esc(p.name) + '">' +
-    '<div class="place-map">' + mapPinSvg() + '<span class="place-chip">' + (isNaverUrl(url) ? 'NAVER MAP' : 'MAP LINK') + '</span></div>' +
+    '<div class="place-map">' + mapPinSvg() + '<span class="place-chip">' + chip + '</span></div>' +
     '<div class="place-body">' +
       '<div class="place-kicker">모임 장소</div>' +
       '<div class="place-name">' + esc(p.name || '장소') + '</div>' +
       (p.when ? '<div class="place-when">🕒 ' + esc(p.when) + '</div>' : '') +
       (p.memo ? '<div class="place-memo">' + esc(p.memo) + '</div>' : '') +
-      '<a class="place-go" href="' + esc(url) + '" target="_blank" rel="noopener">네이버 지도에서 열기 ↗</a>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">' +
+        '<a class="place-go" href="' + esc(nUrl) + '" target="_blank" rel="noopener">네이버 지도 ↗</a>' +
+        '<a class="place-go" href="' + esc(kUrl) + '" target="_blank" rel="noopener" style="color:#8A611F">카카오맵 ↗</a>' +
+      '</div>' +
     '</div></div>';
 }
 function placeChipsHtml(id, list){
@@ -2394,14 +2405,17 @@ function placeChipsHtml(id, list){
 }
 function placeBoxHtml(){
   return '<div class="place-box" id="placeBox" hidden>' +
-    '<div class="place-head"><b>📍 모임 장소 공유</b><span>네이버 지도 링크로 서로 확인합니다</span></div>' +
+    '<div class="place-head"><b>📍 모임 장소 공유</b><span>네이버 지도 · 카카오맵 중 선택해 확인합니다</span></div>' +
     placeChipsHtml('placeChips', ['교회 1층 카페', '속초 중앙로 카페', '근처 병원 로비']) +
     '<input id="placeName" placeholder="장소명 또는 주소 (예: 속초 중앙로 ○○카페)" autocomplete="off">' +
     '<input id="placeWhen" placeholder="만날 시간 (선택) — 예: 12월 12일 금요일 오후 3시" autocomplete="off">' +
     '<input id="placeMemo" placeholder="메모 (선택) — 예: 건물 뒤편 주차" autocomplete="off">' +
-    '<input id="placeUrl" placeholder="네이버 지도 링크 (선택 · 비우면 장소명으로 자동 생성)" autocomplete="off">' +
+    '<input id="placeUrl" placeholder="지도 링크 (선택 · 네이버/카카오 링크 붙여넣기 또는 비움)" autocomplete="off">' +
     '<div class="place-foot">' +
-      '<a id="placeFind" class="place-find" href="https://map.naver.com" target="_blank" rel="noopener">네이버 지도에서 먼저 찾아보기 ↗</a>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<a id="placeFind" class="place-find" href="https://map.naver.com" target="_blank" rel="noopener">네이버 지도 ↗</a>' +
+        '<a id="placeFindKakao" class="place-find" href="https://map.kakao.com" target="_blank" rel="noopener" style="color:#8A611F">카카오맵 ↗</a>' +
+      '</div>' +
       '<div style="display:flex;gap:6px"><button class="btn small ghost" id="btnPlaceClose" type="button">닫기</button>' +
       '<button class="btn small primary" id="btnSendPlace" type="button">장소 카드 보내기</button></div>' +
     '</div></div>';
@@ -2413,9 +2427,12 @@ function memberPlaceBoxHtml(){
     '<input id="mvPlaceName" placeholder="장소명 또는 주소" autocomplete="off">' +
     '<input id="mvPlaceWhen" placeholder="만날 시간 (선택) — 예: 이번 주 금요일 오후" autocomplete="off">' +
     '<input id="mvPlaceMemo" placeholder="메모 (선택) — 예: 휠체어로 들어갈 수 있는 곳" autocomplete="off">' +
-    '<input id="mvPlaceUrl" placeholder="네이버 지도 링크 (선택 · 비우면 자동 생성)" autocomplete="off">' +
+    '<input id="mvPlaceUrl" placeholder="지도 링크 (선택 · 네이버/카카오 링크 또는 비움)" autocomplete="off">' +
     '<div class="place-foot">' +
-      '<a id="mvPlaceFind" class="place-find" href="https://map.naver.com" target="_blank" rel="noopener">네이버 지도에서 먼저 찾아보기 ↗</a>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<a id="mvPlaceFind" class="place-find" href="https://map.naver.com" target="_blank" rel="noopener">네이버 지도 ↗</a>' +
+        '<a id="mvPlaceFindKakao" class="place-find" href="https://map.kakao.com" target="_blank" rel="noopener" style="color:#8A611F">카카오맵 ↗</a>' +
+      '</div>' +
       '<div style="display:flex;gap:6px"><button class="btn small ghost" id="mvPlaceClose" type="button">닫기</button>' +
       '<button class="btn small primary" id="mvSendPlace" type="button">장소 보내기</button></div>' +
     '</div></div>';
@@ -3597,14 +3614,16 @@ function bindDrawer(m){
     toast('카페 쿠폰을 보냈습니다 (' + c.code + '). 성도 쪽지함에 도착했습니다.');
   };
 
-  /* ---- 모임 장소 공유 (네이버 지도) ---- */
+  /* ---- 모임 장소 공유 (네이버 지도 · 카카오맵) ---- */
   var placeBtn = document.getElementById('btnPlace');
   var placeBox = document.getElementById('placeBox');
   var placeName = document.getElementById('placeName');
   var placeFind = document.getElementById('placeFind');
+  var placeFindKakao = document.getElementById('placeFindKakao');
   function syncFind(){
     var n = placeName.value.trim();
     if(placeFind) placeFind.href = n ? naverMapUrl(n) : 'https://map.naver.com';
+    if(placeFindKakao) placeFindKakao.href = n ? kakaoMapUrl(n) : 'https://map.kakao.com';
   }
   if(placeBtn && placeBox){
     placeBtn.onclick = function(){
@@ -4820,10 +4839,12 @@ var MUSIC = (function(){
   return { start:start, stop:stop, isOn:function(){ return playing; }, muted:function(){ return !AC; } };
 })();
 
-/* v10 — 어쿠스틱 CCM 재즈 트리오 (펠트 피아노 + 콘트라베이스 + 브러시) + CCM Jazz + 스노우 BGM */
+/* v11 — 진짜 어쿠스틱 재즈 연주곡 MP3 (./jazz-bgm.mp3) + 트리오 + CCM Jazz + 스노우 BGM */
 var CCM_MUSIC = (function(){
   var AC = window.AudioContext || window.webkitAudioContext;
-  var ctx = null, playing = false, timer = null, step = 0, beat = 0, track = 'trio', noiseBuffer = null;
+  var ctx = null, playing = false, timer = null, step = 0, beat = 0, track = 'jazz', noiseBuffer = null;
+  var audioEl = document.getElementById('jazzAudio');
+  if(audioEl) audioEl.volume = 0.72;
   var CHORDS = [
     [174.61, 220.00, 261.63, 329.63, 392.00], /* Fmaj9 */
     [164.81, 196.00, 246.94, 293.66, 392.00], /* Em7 */
@@ -4961,6 +4982,21 @@ var CCM_MUSIC = (function(){
   }
   function start(){
     if(track === 'snow') return MUSIC.start();
+    if(track === 'jazz'){
+      if(!audioEl) return false;
+      try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+      playing = true;
+      try{
+        var p = audioEl.play();
+        if(p && p.catch){
+          p.catch(function(){
+            /* 브라우저 자동재생 차단 시 트리오 신스로 안전 폴백 */
+            if(playing){ track = 'trio'; if(init()) tickTrio(); paintMusic(); }
+          });
+        }
+      }catch(e){}
+      return true;
+    }
     if(!init()) return false;
     playing = true;
     if(track === 'trio') tickTrio();
@@ -4970,17 +5006,22 @@ var CCM_MUSIC = (function(){
   function stop(){
     playing = false;
     if(timer){ clearTimeout(timer); timer = null; }
+    if(audioEl){ try{ audioEl.pause(); }catch(e){} }
     MUSIC.stop();
   }
-  function isOn(){ return track === 'snow' ? MUSIC.isOn() : playing; }
+  function isOn(){
+    if(track === 'snow') return MUSIC.isOn();
+    if(track === 'jazz') return playing && audioEl && !audioEl.paused;
+    return playing;
+  }
   function setTrack(t){
-    var wasOn = isOn();
+    var wasOn = isOn() || playing;
     stop();
-    track = (t === 'snow' || t === 'ccm' || t === 'trio') ? t : 'trio';
+    track = (t === 'jazz' || t === 'snow' || t === 'ccm' || t === 'trio') ? t : 'jazz';
     if(wasOn) start();
   }
   function nextTrack(){
-    var order = ['trio', 'ccm', 'snow'];
+    var order = ['jazz', 'trio', 'ccm', 'snow'];
     var idx = order.indexOf(track);
     setTrack(order[(idx + 1) % order.length]);
   }
@@ -4990,9 +5031,11 @@ var CCM_MUSIC = (function(){
 
 /* ---------- v2 바인딩: 보기 전환 · 보안 · 화면 가리기 ---------- */
 document.getElementById('modePastor').onclick = function(){
-  if(isMemberMode()) exitMemberMode(); else toast('이미 목회자 보기입니다.');
+  try{ localStorage.setItem('simbang_role_v1', 'pastor'); }catch(e){}
+  if(isMemberMode()) exitMemberMode(); else toast('현재 목회자용 화면입니다.');
 };
 document.getElementById('modeMember').onclick = function(){
+  try{ localStorage.setItem('simbang_role_v1', 'member'); }catch(e){}
   if(!isMemberMode()) enterMemberMode(openId || null);
 };
 document.getElementById('btnBlur').onclick = function(){ setBlur(true); };
@@ -5001,6 +5044,7 @@ var bgmToggleBtn = document.getElementById('bgmToggle');
 var bgmStatusEl = document.getElementById('bgmStatus');
 var bgmTrackBtn = document.getElementById('bgmTrackBtn');
 function trackLabel(tr){
+  if(tr === 'jazz') return '재즈 연주곡';
   return tr === 'snow' ? '스노우 BGM' : (tr === 'ccm' ? 'CCM Jazz BGM' : '어쿠스틱 트리오');
 }
 function paintMusic(){
@@ -5010,7 +5054,7 @@ function paintMusic(){
   if(musicBtn){
     musicBtn.classList.toggle('on', on);
     musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    musicBtn.textContent = on ? ('🎵 ' + name) : ('💿 ' + name);
+    musicBtn.textContent = on ? ('🎵 ' + name) : ('🎷 ' + name);
     musicBtn.title = on ? (name + '을 끕니다') : (name + '을 켭니다 (외부 요청 0건)');
   }
   if(bgmToggleBtn){
@@ -5021,10 +5065,14 @@ function paintMusic(){
     bgmStatusEl.textContent = name + (on ? ' · ON' : ' · OFF');
   }
   if(bgmTrackBtn){
-    var nextName = tr === 'trio' ? '🎹 CCM' : (tr === 'ccm' ? '❄️ 스노우' : '💿 트리오');
+    var nextName = tr === 'jazz' ? '💿 트리오' : (tr === 'trio' ? '🎹 CCM' : (tr === 'ccm' ? '❄️ 스노우' : '🎷 재즈'));
     bgmTrackBtn.textContent = nextName;
     bgmTrackBtn.title = '다른 BGM 곡으로 전환';
   }
+}
+if(audioEl){
+  audioEl.addEventListener('play', paintMusic);
+  audioEl.addEventListener('pause', paintMusic);
 }
 function toggleMusicAll(){
   if(CCM_MUSIC.isOn()){
@@ -5258,9 +5306,11 @@ document.addEventListener('click', function(e){
   if(!box || !toggle) return;
   var nameEl = document.getElementById('mvPlaceName');
   var find = document.getElementById('mvPlaceFind');
+  var findKakao = document.getElementById('mvPlaceFindKakao');
   function syncFind(){
     var n = nameEl.value.trim();
     if(find) find.href = n ? naverMapUrl(n) : 'https://map.naver.com';
+    if(findKakao) findKakao.href = n ? kakaoMapUrl(n) : 'https://map.kakao.com';
   }
   toggle.onclick = function(){
     var willOpen = box.hidden;
@@ -5380,6 +5430,40 @@ function syncTopbarHeight(){
 window.addEventListener('resize', syncTopbarHeight);
 window.addEventListener('load', syncTopbarHeight);
 
+function openRolePicker(){
+  var modal = document.getElementById('modal');
+  if(!modal) return;
+  modal.innerHTML = '<div class="modal-card" style="width:min(440px,100%);text-align:center">' +
+    '<h3 style="margin:0 0 6px;font-size:18px">심방노트 · 사용 모드 선택</h3>' +
+    '<p style="margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.6">사용하실 화면을 골라 주세요. 상단 버튼으로 언제든 바꿀 수 있습니다.</p>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">' +
+      '<button type="button" id="pickPastor" style="border:1.5px solid var(--primary-line);background:var(--primary-soft);border-radius:14px;padding:16px 12px;cursor:pointer;text-align:left">' +
+        '<div style="font-size:22px;margin-bottom:6px">🕊️</div>' +
+        '<div style="font-size:14.5px;font-weight:900;color:var(--primary-dark);margin-bottom:4px">목회자용</div>' +
+        '<div style="font-size:11.5px;color:var(--ink-soft);line-height:1.5">심방 기록 · 1분 요약<br>기도 응답 · SOS 알림</div>' +
+      '</button>' +
+      '<button type="button" id="pickMember" style="border:1.5px solid #E2C792;background:#FBF5E8;border-radius:14px;padding:16px 12px;cursor:pointer;text-align:left">' +
+        '<div style="font-size:22px;margin-bottom:6px">🙏</div>' +
+        '<div style="font-size:14.5px;font-weight:900;color:#8A611F;margin-bottom:4px">성도용</div>' +
+        '<div style="font-size:11.5px;color:var(--ink-soft);line-height:1.5">기도 요청 · 실시간 쪽지<br>성경일독 · 하루 점검</div>' +
+      '</button>' +
+    '</div>' +
+  '</div>';
+  modal.classList.add('show');
+  document.getElementById('pickPastor').onclick = function(){
+    try{ localStorage.setItem('simbang_role_v1', 'pastor'); }catch(e){}
+    modal.classList.remove('show');
+    if(isMemberMode()) exitMemberMode();
+    toast('목회자용 모드로 시작합니다.');
+  };
+  document.getElementById('pickMember').onclick = function(){
+    try{ localStorage.setItem('simbang_role_v1', 'member'); }catch(e){}
+    modal.classList.remove('show');
+    if(!isMemberMode()) enterMemberMode(openId || null);
+    toast('성도용 모드로 시작합니다.');
+  };
+}
+
 (function start(){
   syncTopbarHeight();
   if(hasPin() && isLocked()) showLock('app');
@@ -5387,6 +5471,14 @@ window.addEventListener('load', syncTopbarHeight);
   try{ q = new URLSearchParams(location.search); }catch(e){}
   if(q && q.get('mode') === 'member'){
     enterMemberMode(q.get('id'));
+    return;
+  }
+  var savedRole = '';
+  try{ savedRole = localStorage.getItem('simbang_role_v1') || ''; }catch(e){}
+  if(savedRole === 'member'){
+    enterMemberMode(null);
+  } else if(!savedRole && !(hasPin() && isLocked())){
+    openRolePicker();
   }
 })();
 
