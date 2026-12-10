@@ -2104,6 +2104,514 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
 .pl-main b{font-size:12.5px;color:var(--primary-dark)}
 .pl-main span{font-size:11.5px;color:var(--muted)}
 .pl-act{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+
+/* =========================================================
+   v15 — Mobbin 참고 UI 리뉴얼
+   · Top Header(62px) + Segmented Control(역할 · 화면 버전)
+   · Compact Bento Dashboard (큰 타일 1 · 넓은 타일 2 · 작은 타일 2)
+   · 정돈된 Filter Bar (검색 · 필터 · 도구 3단) + 일관된 Card Grid
+   · 모바일: 하단 탭바 + 바텀시트 드로어 · 44px 터치 타겟
+   기존 ID · 클래스 · 로컬스토리지 키는 그대로 두고 표면만 다시 만든다.
+   ========================================================= */
+:root{
+  --r-sm:12px; --r-md:16px; --r-lg:20px;
+  --radius:16px;
+  --hair:rgba(27,67,50,.10); --hair-2:rgba(27,67,50,.17);
+  --elev-1:0 1px 2px rgba(27,67,50,.05), 0 4px 14px rgba(27,67,50,.05);
+  --elev-2:0 2px 6px rgba(27,67,50,.06), 0 18px 38px rgba(27,67,50,.12);
+  --tap:44px;
+}
+
+/* ---------- 1. 상단 헤더 ---------- */
+.topbar{
+  background:rgba(252,250,246,.88);
+  border-bottom:1px solid var(--hair);
+  box-shadow:0 1px 0 rgba(255,255,255,.75) inset;
+}
+.topbar-inner{
+  max-width:1320px;height:62px;padding:0 26px;gap:12px;
+  display:flex;align-items:center;flex-wrap:nowrap;
+}
+.brand{gap:11px}
+.brand .logo{width:36px;height:36px;border-radius:11px;font-size:16px;
+  box-shadow:0 4px 12px rgba(27,67,50,.22), inset 0 0 0 1px rgba(255,255,255,.14)}
+.brand h1{font-size:16.5px;font-weight:800;letter-spacing:-.03em}
+.brand .sub{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.brand-en{font-size:11px}
+
+/* 역할 전환 — 헤더 안의 세그먼트 컨트롤 */
+.topbar .mode-switch{
+  margin-left:10px;padding:3px;gap:2px;border-radius:999px;
+  background:rgba(235,229,217,.7);border:1px solid rgba(27,67,50,.10);
+  box-shadow:inset 0 1px 2px rgba(27,67,50,.05);
+  flex:0 0 auto;width:auto;
+}
+.topbar .mode-switch button{
+  flex:0 0 auto;
+  height:34px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:800;
+  color:#54635B;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.topbar .mode-switch button:hover{background:rgba(255,255,255,.75);color:var(--primary-dark)}
+.topbar .mode-switch button.on{
+  background:linear-gradient(155deg,#2F7355,#1B4332);color:#fff;
+  box-shadow:0 3px 10px rgba(27,67,50,.24);
+}
+.topbar .mode-switch button.on:hover{color:#fff}
+
+/* 화면 버전 — 조용한 세그먼트(흰 썸) */
+.topbar .layout-switch{
+  padding:3px;gap:2px;border-radius:999px;background:rgba(235,229,217,.55);
+  border:1px solid rgba(27,67,50,.09);box-shadow:none;
+}
+.topbar .layout-switch .ls-btn{
+  height:32px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted);gap:5px;
+}
+.topbar .layout-switch .ls-btn.on{
+  background:#fff;color:var(--primary-dark);
+  box-shadow:0 1px 2px rgba(27,67,50,.10), 0 2px 8px rgba(27,67,50,.07);
+}
+.topbar .layout-switch .ls-btn.on:hover{color:var(--primary-dark)}
+.topbar .icon-chip{height:38px;min-width:38px;padding:0 11px;font-size:13px;background:#fff;border-color:var(--hair);
+  box-shadow:0 1px 2px rgba(27,67,50,.05)}
+.topbar .icon-chip .ac-tx{font-size:12.5px}
+.topbar .top-actions{gap:8px}
+
+/* 보조 줄 — 인증 · 보안 · 음악 · 실시간 · 저장 안내 */
+.topbar-sub{background:rgba(250,247,242,.72);border-top:1px solid rgba(27,67,50,.06)}
+.topbar-sub-inner{
+  max-width:1320px;height:44px;padding:0 26px;gap:8px;
+  display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+}
+.topbar-sub-inner::-webkit-scrollbar{display:none}
+.topbar-sub .auth-chip{height:30px;flex:0 0 auto}
+.topbar-sub .sub-actions{margin-left:0;display:flex;align-items:center;gap:6px;flex:0 0 auto;width:auto}
+.topbar-sub .sub-actions .btn{flex:0 0 auto;height:30px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:800}
+.topbar-sub .live-chip{flex:0 0 auto}
+.topbar-sub .privacy-chip{
+  margin-left:auto;flex:0 0 auto;background:transparent;border-color:transparent;
+  color:var(--muted);font-size:11px;font-weight:600;padding:4px 2px;gap:5px;
+}
+.topbar-sub .privacy-chip .dot{background:#3F8C63}
+
+/* ---------- 2. 히어로 카드 ---------- */
+.wrap{max-width:1320px;padding:20px 32px 96px}
+.hero{
+  padding:22px 24px;margin:0 0 14px;border-radius:var(--r-lg);
+  border:1px solid var(--hair);
+  background:linear-gradient(150deg,rgba(255,255,255,.94) 0%,rgba(252,250,246,.88) 58%,rgba(246,241,231,.92) 100%);
+  box-shadow:var(--elev-1);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.hero-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,338px);gap:26px;align-items:center;margin:0}
+.hero-text{min-width:0}
+.hero .today-chip{background:#fff;border-color:var(--hair);padding:5px 11px;font-size:11.5px;font-weight:800}
+.hero h2{margin-top:10px;font-size:clamp(23px,2vw,29px);line-height:1.3}
+.hero p{margin-top:7px;font-size:13.5px;line-height:1.65;max-width:54ch}
+.hero-stats{margin-top:16px;gap:10px;display:flex;flex-wrap:wrap}
+.hero-stats .stat{
+  flex:1 1 0;min-width:104px;padding:11px 14px;border-radius:var(--r-sm);
+  background:#fff;border:1px solid var(--hair);box-shadow:none;
+}
+.hero-stats .stat:hover{transform:none;box-shadow:var(--elev-1)}
+.hero-stats .stat .k{font-size:11.5px;font-weight:700}
+.hero-stats .stat .v{font-size:23px;margin-top:2px}
+.hero-stats .stat.alert{background:linear-gradient(160deg,#FFF9F6,#FDF0EC);border-color:rgba(160,58,48,.18)}
+.hero .sower-chip{
+  display:inline-flex;margin-top:14px;padding:0;background:transparent;border:none;
+  font-size:11px;font-weight:700;color:#8A6320;line-height:1.5;letter-spacing:-.01em;
+}
+.hero-banner{
+  position:relative;width:100%;max-width:none;min-height:0;aspect-ratio:4/3.1;
+  border-radius:var(--r-md);border:1px solid var(--hair);overflow:hidden;
+  background-size:cover;background-position:center 34%;
+  box-shadow:0 10px 26px rgba(27,67,50,.13);
+}
+.hero-media{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hero-media .hero-banner{flex:none;aspect-ratio:4/3.1}
+.hero-verse-out{
+  display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:var(--r-sm);
+  background:rgba(251,245,232,.9);border:1px solid #EEDCC2;
+}
+.hero-verse-out:empty{display:none}
+.hero-verse-out b{font-size:10px;font-weight:800;letter-spacing:.03em;color:#8A611F}
+.hero-verse-out span{
+  font-size:10.5px;line-height:1.5;color:#4E3A17;font-weight:600;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.hero-banner:after{background:linear-gradient(180deg,rgba(250,247,242,0) 46%,rgba(20,32,27,.28) 100%)}
+.hero-verse{left:10px;right:10px;bottom:10px;padding:9px 11px;border-radius:var(--r-sm);
+  box-shadow:0 6px 18px rgba(20,32,27,.16)}
+.hero-verse b{font-size:10px}
+.hero-verse span{font-size:10.5px;line-height:1.5;font-weight:600;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hero-badge{top:10px;left:10px;font-size:11px;padding:5px 10px;border-radius:999px}
+
+/* ---------- 3. 컴팩트 벤토 대시보드 ---------- */
+.dash-section{margin:0 0 16px}
+.dash-wrap{min-width:0}
+.dash-bar{margin:0 4px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.dash-toggle{height:26px;padding:0 10px;border-radius:999px;font-size:11px;letter-spacing:0;text-transform:none}
+.dash{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-auto-rows:minmax(104px,auto);gap:12px;
+}
+#tvStrip{grid-column:span 2;grid-row:span 2}
+#wCare{grid-column:span 2}
+#wBibleCard{grid-column:span 1}
+#wSelfCard{grid-column:span 1}
+#wCalendar{grid-column:span 2}
+#wPray{grid-column:span 2}
+.w-card{
+  padding:14px 16px;gap:3px;border-radius:var(--r-md);border:1px solid var(--hair);
+  background:#fff;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:var(--elev-1);
+  justify-content:flex-start;
+}
+button.w-card:hover{transform:translateY(-2px);border-color:rgba(45,106,79,.28);background:#fff;box-shadow:var(--elev-2)}
+.w-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0}
+.w-top b{font-size:23px;letter-spacing:-.04em;color:var(--primary-dark);font-weight:800}
+.w-ic{font-size:12.5px;line-height:1}
+.w-hm{font-size:10.5px;color:var(--faint);font-weight:700}
+.w-big{font-size:24px;letter-spacing:-.04em}
+.w-sub{font-size:11.5px;line-height:1.5;color:var(--muted);margin-top:auto}
+.w-tag{font-size:10.5px;padding:2px 8px}
+.w-text{font-size:11.5px}
+
+/* 큰 타일 — 지금 시각과 시간 말씀 */
+#tvStrip{
+  background:linear-gradient(150deg,#2E6A50 0%,#1B4332 62%,#173A2C 100%);
+  border-color:transparent;color:#EAF2EA;
+  box-shadow:0 12px 28px rgba(27,67,50,.22);
+  padding:18px 18px 16px;
+}
+#tvStrip .w-top{color:rgba(233,242,236,.72)}
+#tvStrip .w-top b{color:#fff;font-size:34px;letter-spacing:-.05em;line-height:1.1}
+#tvStrip .w-hm{color:rgba(233,242,236,.62)}
+#tvStrip .w-ref{font-size:11px;font-weight:800;color:#E9CD97;letter-spacing:.02em;margin-top:4px}
+#tvStrip .w-text{font-size:12.5px;line-height:1.7;color:rgba(240,247,243,.94);margin-top:6px;
+  display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 미심방 타일 — 조용한 경고 */
+#wCare{background:linear-gradient(160deg,#FFF9F6 0%,#FDF1EC 100%);border-color:rgba(160,58,48,.16)}
+#wCare .w-top{color:#8A5B52}
+#wCare .w-big{color:#A03A30}
+#wCare .w-sub{color:#7C4B43}
+button#wCare:hover{border-color:rgba(160,58,48,.3)}
+
+/* ---------- 4. 필터 바 ---------- */
+.filterbar{
+  display:flex;flex-direction:column;align-items:stretch;gap:10px;
+  padding:12px 14px;margin-bottom:16px;border-radius:var(--r-md);
+  background:rgba(255,255,255,.88);border:1px solid var(--hair);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:var(--elev-1);
+}
+.fb-main{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;min-width:0}
+.filterbar .search{min-width:0}
+.filterbar .search input{height:42px;padding:0 14px 0 38px;border-radius:var(--r-sm);
+  background:#FBF9F5;border:1px solid var(--hair);font-size:13.5px;font-weight:600}
+.filterbar .search input:focus{background:#fff;border-color:rgba(45,106,79,.4);box-shadow:0 0 0 3px rgba(45,106,79,.09)}
+.filterbar .search svg{left:13px;opacity:.5}
+.filterbar .chips{flex-wrap:nowrap;gap:6px}
+.filterbar .chip{height:34px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:700;
+  background:#fff;border:1px solid var(--hair);box-shadow:none;display:inline-flex;align-items:center;gap:5px}
+.filterbar .chip:hover{transform:none;border-color:rgba(45,106,79,.3)}
+.filterbar .chip .n{font-size:10.5px;padding:1px 6px;background:rgba(27,67,50,.07);color:var(--muted)}
+.filterbar .chip.active{background:var(--primary-dark);border-color:var(--primary-dark);color:#fff;
+  box-shadow:0 3px 10px rgba(27,67,50,.2)}
+.filterbar .chip.active .n{background:rgba(255,255,255,.22);color:#fff}
+#btnAdd{height:42px;padding:0 18px;border-radius:var(--r-sm);font-size:13.5px;font-weight:800;
+  background:linear-gradient(155deg,#2F7355,#1B4332);box-shadow:0 4px 12px rgba(27,67,50,.2)}
+.fb-tools{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;width:100%}
+.tool-strip{
+  display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;flex:1 1 auto;
+  overflow-x:auto;scrollbar-width:none;padding:2px 0;
+  -webkit-overflow-scrolling:touch;
+}
+.tool-strip::-webkit-scrollbar{display:none}
+.btn.tool{
+  flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;
+  font-size:12px;font-weight:700;color:var(--ink-soft);
+  background:#fff;border:1px solid var(--hair);box-shadow:none;
+}
+.btn.tool:hover{transform:none;border-color:rgba(45,106,79,.3);color:var(--primary-dark);background:#fff;
+  box-shadow:0 2px 8px rgba(27,67,50,.07)}
+.filterbar .font-pick{flex:0 0 auto;height:34px;border-radius:999px;border:1px solid var(--hair);
+  background:#fff;padding:0 8px 0 6px}
+.filterbar .font-pick .fp-ic{width:20px;height:20px;border-radius:6px;font-size:11px}
+.filterbar .font-pick select{font-size:12px}
+
+/* ---------- 5. 성도 카드 그리드 ---------- */
+.grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{
+  padding:16px;border-radius:var(--r-md);gap:11px;
+  background:#fff;border:1px solid var(--hair);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 1px 2px rgba(27,67,50,.04);
+}
+.card:hover{transform:translateY(-2px);border-color:rgba(45,106,79,.26);box-shadow:var(--elev-2)}
+.card.due{border-color:rgba(160,58,48,.2)}
+.card.due:after{left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0}
+.card-top{gap:10px}
+.avatar{width:42px;height:42px;border-radius:var(--r-sm);font-size:15px}
+.who h3{font-size:16px;letter-spacing:-.025em}
+.who .meta{font-size:12px;margin-top:2px;font-weight:600}
+.badge{font-size:11px;padding:3px 9px;font-weight:800;white-space:nowrap}
+.tags{gap:4px}
+.tag{font-size:11px;padding:2px 8px}
+.card .prayer-progress,.card .bar{/* no-op: 기존 진행바 유지 */}
+.card-line{font-size:12.5px;line-height:1.55;gap:7px}
+.card-line .lbl{font-size:11px;min-width:50px}
+.card-foot{padding-top:10px;border-top:1px solid var(--hair);margin-top:2px}
+.card-foot .open{font-size:12.5px;font-weight:800}
+
+textarea::placeholder,input::placeholder{color:#8A938C}
+
+/* ---------- 5-1. 사진 · 성별 캐릭터 · 특징 메모 ---------- */
+.avatar.has-photo,.avatar.char.has-photo{
+  padding:0;overflow:hidden;border-radius:50%;background:#F1EEE7;border-color:rgba(27,67,50,.14);
+  box-shadow:0 2px 8px rgba(27,67,50,.12);
+}
+.avatar.has-photo .av-photo,.mh-avatars .av .av-photo,.av-photo{
+  width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;
+}
+.mh-avatars .av.has-photo{border-radius:50%;border:2px solid #fff;background:#F1EEE7}
+.gr-av.photo{padding:0;overflow:hidden;background:#F1EEE7}
+.gr-av.photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avatar.has-photo svg{border-radius:50%}
+.trait-line{
+  display:flex;align-items:flex-start;gap:6px;margin-top:2px;
+  padding:7px 9px;border-radius:10px;
+  background:linear-gradient(160deg,#FBF5E8 0%,#FDF9F0 100%);
+  border:1px solid #EEDCC2;
+  font-size:11.5px;line-height:1.5;color:#6D4E17;font-weight:700;
+}
+.trait-line .tl-ic{font-size:11px;line-height:1.4;flex:0 0 auto}
+.trait-line .tl-tx{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trait-banner{
+  background:linear-gradient(160deg,#FBF5E8,#FDFAF2);border:1px solid #EEDCC2;border-radius:12px;
+  padding:10px 12px;margin:2px 0 10px;display:flex;flex-direction:column;gap:2px;
+}
+.trait-banner b{font-size:11.5px;color:#8A611F;letter-spacing:.01em}
+.trait-banner span{font-size:12.5px;line-height:1.6;color:#4E3A17;font-weight:600}
+.photo-edit{display:flex;align-items:center;gap:12px}
+.pe-prev{
+  width:60px;height:60px;flex:0 0 auto;border-radius:50%;overflow:hidden;
+  background:linear-gradient(160deg,#F1F5F1,#E7EDE7);border:1px solid rgba(27,67,50,.14);
+  display:flex;align-items:center;justify-content:center;font-size:20px;color:#7C8A80;
+}
+.pe-prev.has-photo{border-color:rgba(45,106,79,.3);box-shadow:0 3px 10px rgba(27,67,50,.14)}
+.pe-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.pe-act{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pe-btns{display:flex;gap:6px;flex-wrap:wrap}
+.pe-hint{font-size:10.5px;color:var(--faint);line-height:1.45}
+.profile-panel{border-color:rgba(45,106,79,.18)}
+.prof-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.prof-hint{font-size:10.5px;color:var(--faint)}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#F1EDE4;border:1px solid rgba(27,67,50,.10);width:100%}
+.seg button{
+  flex:1 1 0;height:34px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:background .16s,color .16s,box-shadow .16s;
+}
+.seg button.on{background:#fff;color:var(--primary-dark);box-shadow:0 1px 2px rgba(27,67,50,.12)}
+.tag.g-tag{background:rgba(27,67,50,.06);color:var(--primary-dark)}
+.f-flag-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+.lang-pick{
+  display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;height:30px;padding:0 10px;
+  border-radius:999px;border:1px solid rgba(27,67,50,.12);background:#fff;
+}
+.lang-pick .lp-ic{font-size:12px;line-height:1}
+.lang-pick select{
+  border:none;background:transparent;font-size:11.5px;font-weight:800;color:var(--ink-soft);
+  padding:0 2px;max-width:112px;cursor:pointer;
+}
+.lang-pick select:focus{outline:none}
+html:not([data-lang="ko"]) .brand-en{display:none}
+body.member-mode .sower-layer::after{background:rgba(250,247,242,.92)}
+body.member-mode .member-wrap{position:relative;z-index:1}
+
+/* ---------- 6. 모달 · 드로어 · 토스트 ---------- */
+.modal-card{border-radius:var(--r-lg);padding:22px;border:1px solid rgba(255,255,255,.9)}
+.modal-card h3{font-size:18px}
+.modal-actions{margin-top:16px}
+.drawer-head{padding:16px 20px}
+.drawer-body{padding:16px 20px 44px;gap:14px}
+.panel{border-radius:var(--r-md);padding:16px 17px}
+
+/* ---------- 7. 모바일 하단 탭바 ---------- */
+.tabbar{display:none}
+html[data-layout="mobile"] .tabbar{
+  position:fixed;z-index:46;left:50%;transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  width:min(404px,calc(100% - 20px));
+  display:flex;align-items:stretch;gap:2px;
+  padding:6px;border-radius:22px;
+  background:rgba(252,250,246,.94);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid rgba(27,67,50,.12);
+  box-shadow:0 10px 30px rgba(27,67,50,.18), 0 1px 0 rgba(255,255,255,.8) inset;
+}
+html[data-layout="mobile"] body.member-mode .tabbar{display:none}
+.tb-item{
+  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  height:44px;border-radius:16px;color:var(--muted);font-weight:800;
+  transition:background .16s ease,color .16s ease;
+}
+.tb-item .tb-ic{font-size:16px;line-height:1.15;filter:saturate(.9)}
+.tb-item .tb-tx{font-size:10px;letter-spacing:-.01em;font-weight:800;white-space:nowrap}
+.tb-item:hover{background:rgba(27,67,50,.05)}
+.tb-item.on{background:rgba(27,67,50,.08);color:var(--primary-dark)}
+.tb-item.on .tb-tx{color:var(--primary-dark)}
+.tb-item.tb-key{flex:0 0 62px;background:linear-gradient(150deg,#2F7355,#1B4332);color:#fff;
+  box-shadow:0 6px 16px rgba(27,67,50,.26);margin:0 1px;border-radius:16px}
+.tb-item.tb-key .tb-ic{font-size:19px;font-weight:700;line-height:1}
+.tb-item.tb-key .tb-tx{font-size:9.5px;color:rgba(255,255,255,.92)}
+.tb-item.tb-key:hover{background:linear-gradient(150deg,#2A674C,#163A2B)}
+
+/* ---------- 8. 모바일용 화면(data-layout=mobile) ---------- */
+html[data-layout="mobile"] .topbar{max-width:430px}
+html[data-layout="mobile"] .topbar-inner{max-width:430px;height:56px;padding:0 12px;gap:8px}
+html[data-layout="mobile"] .topbar .brand-txt{display:none}
+html[data-layout="mobile"] .topbar .brand .logo{width:32px;height:32px;border-radius:10px;font-size:14px}
+html[data-layout="mobile"] .topbar .mode-switch{margin-left:4px;padding:3px;width:auto;flex:0 0 auto}
+html[data-layout="mobile"] .topbar .mode-switch button{flex:0 0 auto;height:30px;padding:0 9px;font-size:11.5px;gap:4px}
+html[data-layout="mobile"] .topbar .layout-switch{padding:2px;gap:0}
+html[data-layout="mobile"] .topbar .layout-switch .ls-btn{height:30px;padding:0 8px;gap:0}
+html[data-layout="mobile"] .topbar .layout-switch .ls-tx{display:none}
+html[data-layout="mobile"] .topbar .layout-switch .ls-ic{font-size:13px}
+html[data-layout="mobile"] .topbar .icon-chip{height:34px;min-width:34px;padding:0 9px}
+html[data-layout="mobile"] .topbar .top-actions{gap:5px}
+html[data-layout="mobile"] .topbar-sub-inner{max-width:430px;height:42px;padding:0 12px;gap:6px;
+  flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start}
+html[data-layout="mobile"] .topbar-sub .sub-actions{margin-left:0;gap:6px;width:auto;flex:0 0 auto;justify-content:flex-start}
+html[data-layout="mobile"] .topbar-sub .topbar-sub-inner{gap:6px}
+html[data-layout="mobile"] .topbar-sub .sub-actions .btn{padding:0 8px}
+html[data-layout="mobile"] .topbar-sub .sub-actions .bt{display:none}
+html[data-layout="mobile"] .lang-pick{height:28px;padding:0 6px;gap:4px}
+html[data-layout="mobile"] .lang-pick select{max-width:92px;font-size:10.5px}
+html[data-layout="mobile"] .topbar-sub .live-chip{display:none}
+
+html[data-layout="mobile"] .wrap{max-width:430px;padding:12px 14px 118px}
+html[data-layout="mobile"] .hero{padding:16px;border-radius:var(--r-md);margin-bottom:12px}
+html[data-layout="mobile"] .hero-main{grid-template-columns:1fr;gap:12px;align-items:stretch}
+html[data-layout="mobile"] .hero-media{order:-1}
+html[data-layout="mobile"] .hero-banner{height:150px;aspect-ratio:auto;border-radius:var(--r-sm);
+  background-position:center 30%}
+html[data-layout="mobile"] .hero-verse-out{padding:7px 9px}
+html[data-layout="mobile"] .hero-verse-out span{font-size:10px;-webkit-line-clamp:2}
+html[data-layout="mobile"] .hero-verse{left:8px;right:8px;bottom:8px;padding:7px 9px}
+html[data-layout="mobile"] .hero-verse span{font-size:10px;line-height:1.45;-webkit-line-clamp:2}
+html[data-layout="mobile"] .hero-badge{top:8px;left:8px;font-size:10px;padding:4px 8px}
+html[data-layout="mobile"] .hero h2{font-size:21px;line-height:1.32;margin-top:8px}
+html[data-layout="mobile"] .hero p{font-size:12.5px;margin-top:6px}
+html[data-layout="mobile"] .hero-stats{margin-top:12px;gap:7px}
+html[data-layout="mobile"] .hero-stats .stat{padding:9px 10px;border-radius:10px;min-width:0}
+html[data-layout="mobile"] .hero-stats .stat .k{font-size:10.5px}
+html[data-layout="mobile"] .hero-stats .stat .v{font-size:20px}
+html[data-layout="mobile"] .hero .sower-chip{margin-top:10px;font-size:10px;line-height:1.45}
+
+html[data-layout="mobile"] .dash{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:9px}
+html[data-layout="mobile"] #tvStrip{grid-column:span 2;grid-row:auto;min-height:150px;padding:14px}
+html[data-layout="mobile"] #tvStrip .w-top b{font-size:29px}
+html[data-layout="mobile"] #tvStrip .w-text{font-size:11.5px;-webkit-line-clamp:4}
+html[data-layout="mobile"] #wCare{grid-column:span 1}
+html[data-layout="mobile"] #wBibleCard{grid-column:span 1}
+html[data-layout="mobile"] #wSelfCard{grid-column:span 1}
+html[data-layout="mobile"] #wCalendar{grid-column:span 1}
+html[data-layout="mobile"] #wPray{grid-column:span 2}
+html[data-layout="mobile"] .w-card{padding:12px 12px 11px;border-radius:var(--r-sm);min-height:96px}
+html[data-layout="mobile"] .w-big{font-size:20px}
+html[data-layout="mobile"] .w-top{font-size:10.5px;gap:5px}
+html[data-layout="mobile"] .w-top b{font-size:19px}
+html[data-layout="mobile"] .w-sub{font-size:10.5px}
+html[data-layout="mobile"] .dash-bar{font-size:10.5px;margin:0 2px 6px}
+
+html[data-layout="mobile"] .filterbar{padding:10px;gap:8px;border-radius:var(--r-sm);margin-bottom:12px}
+html[data-layout="mobile"] .fb-main{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+html[data-layout="mobile"] .filterbar .search{grid-column:1;grid-row:1}
+html[data-layout="mobile"] .filterbar .search input{height:40px;font-size:13px}
+html[data-layout="mobile"] #btnAdd{grid-column:2;grid-row:1;height:40px;padding:0 13px;font-size:12.5px;border-radius:var(--r-sm)}
+html[data-layout="mobile"] .filterbar .chips{grid-column:1 / -1;grid-row:2;display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+html[data-layout="mobile"] .filterbar .chips::-webkit-scrollbar{display:none}
+html[data-layout="mobile"] .filterbar .chip{height:36px;flex:0 0 auto}
+html[data-layout="mobile"] .tool-strip{gap:6px;margin:0 -10px;padding:2px 10px 4px}
+html[data-layout="mobile"] .btn.tool{height:36px;font-size:11.5px;padding:0 11px}
+html[data-layout="mobile"] .filterbar .font-pick{height:36px;max-width:none}
+
+html[data-layout="mobile"] .grid{grid-template-columns:1fr;gap:11px}
+html[data-layout="mobile"] .card{padding:14px;border-radius:var(--r-sm);gap:10px}
+html[data-layout="mobile"] .who h3{font-size:15.5px}
+html[data-layout="mobile"] .avatar{width:38px;height:38px;border-radius:11px;font-size:14px}
+html[data-layout="mobile"] .foot-note{margin-top:14px;padding:0 4px;font-size:11px}
+
+/* 드로어 → 바텀시트 */
+html[data-layout="mobile"] .drawer{
+  top:auto;bottom:0;left:50%;right:auto;margin-left:-215px;width:430px;max-width:100%;
+  height:min(88vh,760px);border-radius:22px 22px 0 0;
+  transform:translateY(102%);
+  box-shadow:0 -18px 48px rgba(27,67,50,.22);
+}
+html[data-layout="mobile"] .drawer.show{transform:none}
+html[data-layout="mobile"] .drawer-head{position:relative;padding:22px 16px 14px;border-radius:22px 22px 0 0}
+html[data-layout="mobile"] .drawer-head:before{
+  content:"";position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;
+  border-radius:999px;background:rgba(27,67,50,.20);
+}
+html[data-layout="mobile"] .drawer-body{padding:14px 16px 40px}
+html[data-layout="mobile"] .panel{border-radius:var(--r-sm)}
+
+/* 탭바와 겹치지 않게 */
+html[data-layout="mobile"] .bgm-dock{bottom:calc(96px + env(safe-area-inset-bottom,0px));padding:5px 6px 5px 8px;gap:4px}
+html[data-layout="mobile"] .bgm-dock .bgm-label{display:none}
+html[data-layout="mobile"] .bgm-dock .bgm-pick{display:none}
+html[data-layout="mobile"] .bgm-dock .bgm-track-btn{font-size:10.5px;padding:4px 7px}
+html[data-layout="mobile"] .pwa-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+html[data-layout="mobile"] .sos-banner{max-width:430px}
+
+/* 태블릿 · 좁은 화면 */
+@media (max-width:1080px){
+  .hero-main{grid-template-columns:minmax(0,1fr) minmax(220px,286px);gap:20px}
+  .fb-main{grid-template-columns:minmax(0,1fr) auto auto}
+}
+@media (max-width:900px){
+  .topbar-inner{height:58px;padding:0 18px}
+  .hero-main{grid-template-columns:1fr;gap:14px}
+  .hero-media{order:-1}
+  .hero-banner{height:170px;aspect-ratio:auto}
+  .wrap{padding:16px 18px 96px}
+  .dash{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(100px,auto)}
+  #tvStrip{grid-column:span 2;grid-row:span 2}
+  #wCare{grid-column:span 2}
+  #wBibleCard{grid-column:span 1}
+  #wSelfCard{grid-column:span 1}
+  #wCalendar{grid-column:span 2}
+  #wPray{grid-column:span 2}
+}
+@media (max-width:680px){
+  .topbar .brand .sub,.topbar .brand-en{display:none}
+  .topbar-inner{height:56px;padding:0 12px;gap:8px}
+  .topbar .mode-switch{margin-left:2px}
+  .topbar .mode-switch button{flex:0 0 auto;padding:0 9px;font-size:11.5px;gap:4px}
+  .topbar .layout-switch .ls-tx{display:none}
+  .topbar .layout-switch .ls-btn{padding:0 9px}
+  .topbar-sub-inner{padding:0 12px}
+  .wrap{padding:12px 12px 96px}
+  .hero{padding:16px;border-radius:var(--r-md)}
+  .fb-main{grid-template-columns:minmax(0,1fr) auto}
+  .filterbar .search{grid-column:1;grid-row:1}
+  #btnAdd{grid-column:2;grid-row:1;padding:0 13px;font-size:12.5px}
+  .filterbar .chips{grid-column:1 / -1;grid-row:2;overflow-x:auto;flex-wrap:nowrap}
+  .dash{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:9px}
+  #tvStrip{grid-column:span 2;grid-row:auto;min-height:148px}
+  #wCare,#wBibleCard,#wSelfCard,#wCalendar{grid-column:span 1}
+  #wPray{grid-column:span 2}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .w-card,.card,.stat,.btn,.chip,.tb-item{transition:none}
+}
 </style>
 </head>
 <body>
@@ -2114,17 +2622,20 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
     <div class="brand">
       <div class="logo">심</div>
       <div class="brand-txt">
-        <h1>심방노트 <span class="brand-en">SimbangNote</span></h1>
-        <div class="sub">심방 전 1분 요약 · 심방 후 3분 기록</div>
+        <h1><span data-i18n="app.title">심방노트</span> <span class="brand-en">SimbangNote</span></h1>
+        <div class="sub" data-i18n="app.sub">심방 전 1분 요약 · 심방 후 3분 기록</div>
       </div>
+    </div>
+    <div class="mode-switch" role="group" aria-label="역할 선택">
+      <button id="modePastor" class="on" type="button"><span aria-hidden="true">🕊️</span> <span data-i18n="role.pastor">목회자용</span></button>
+      <button id="modeMember" type="button"><span aria-hidden="true">🙏</span> <span data-i18n="role.member">성도용</span></button>
     </div>
     <div class="topbar-spacer"></div>
     <div class="layout-switch" role="group" aria-label="화면 버전 선택">
-      <button class="ls-btn" type="button" data-layout-opt="pc" aria-pressed="false" title="넓은 PC 대시보드 화면"><span class="ls-ic" aria-hidden="true">💻</span><span class="ls-tx">PC용</span></button>
-      <button class="ls-btn" type="button" data-layout-opt="mobile" aria-pressed="false" title="스마트폰 앱 화면"><span class="ls-ic" aria-hidden="true">📱</span><span class="ls-tx">모바일용</span></button>
+      <button class="ls-btn" type="button" data-layout-opt="pc" aria-pressed="false" title="넓은 PC 대시보드 화면"><span class="ls-ic" aria-hidden="true">💻</span><span class="ls-tx" data-i18n="layout.pc">PC용</span></button>
+      <button class="ls-btn" type="button" data-layout-opt="mobile" aria-pressed="false" title="스마트폰 앱 화면"><span class="ls-ic" aria-hidden="true">📱</span><span class="ls-tx" data-i18n="layout.mobile">모바일용</span></button>
     </div>
     <div class="top-actions">
-      <span class="privacy-chip" title="이 웹앱은 서버로 아무것도 보내지 않습니다."><span class="dot"></span>이 브라우저에만 저장 · 서버 전송 0건</span>
       <button class="pwa-install" id="pwaInstall" type="button" hidden aria-label="심방노트를 앱으로 설치">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg>
         <span>앱으로 설치</span>
@@ -2150,16 +2661,27 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
   </div>
   <div class="topbar-sub">
     <div class="topbar-sub-inner">
-      <div class="mode-switch" role="group" aria-label="역할 선택">
-        <button id="modePastor" class="on" type="button"><span aria-hidden="true">🕊️</span> 목회자용</button>
-        <button id="modeMember" type="button"><span aria-hidden="true">🙏</span> 성도용</button>
-      </div>
+      <button class="auth-chip" id="btnAuth" type="button" title="소속 교단·교회 인증" aria-haspopup="dialog"><span class="ic" aria-hidden="true">🛡️</span><span class="tx" data-i18n="chip.auth">소속 인증 필요</span></button>
       <div class="sub-actions">
-        <button class="auth-chip" id="btnAuth" type="button" title="소속 교단·교회 인증" aria-haspopup="dialog"><span class="ic" aria-hidden="true">🛡️</span><span class="tx">소속 인증 필요</span></button>
-        <button class="btn small chip-btn" id="btnBlur" type="button" title="성도 이름·메모·대화를 즉시 흐리게 가립니다"><span class="bt-ic" aria-hidden="true">🙈</span><span class="bt">화면 가리기</span></button>
-        <button class="btn small chip-btn" id="btnMusic" type="button" aria-pressed="false" title="배경음악을 켭니다 (외부 요청 0건)"><span class="bt-ic" aria-hidden="true">❄️</span><span class="bt">스노우 BGM</span></button>
-        <span class="live-chip" id="liveChip" title="같은 브라우저의 두 탭이 실시간으로 연결됩니다"><span class="d"></span><span class="lc-tx">실시간 연결</span></span>
+        <button class="btn small chip-btn" id="btnBlur" type="button" title="성도 이름·메모·대화를 즉시 흐리게 가립니다"><span class="bt-ic" aria-hidden="true">🙈</span><span class="bt" data-i18n="chip.blur">화면 가리기</span></button>
+        <button class="btn small chip-btn" id="btnMusic" type="button" aria-pressed="false" title="배경음악을 켭니다 (외부 요청 0건)"><span class="bt-ic" aria-hidden="true">❄️</span><span class="bt" data-i18n="chip.music">스노우 BGM</span></button>
+        <span class="live-chip" id="liveChip" title="같은 브라우저의 두 탭이 실시간으로 연결됩니다"><span class="d"></span><span class="lc-tx" data-i18n="chip.live">실시간 연결</span></span>
       </div>
+      <label class="lang-pick" title="Language">
+        <span class="lp-ic" aria-hidden="true">🌐</span>
+        <select id="langPick" aria-label="Language">
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="pt">🇵🇹 Português</option>
+          <option value="id">🇮🇩 Bahasa Indonesia</option>
+        </select>
+      </label>
+      <span class="privacy-chip" title="이 웹앱은 서버로 아무것도 보내지 않습니다."><span class="dot"></span><span data-i18n="chip.local">이 브라우저에만 저장 · 서버 전송 0건</span></span>
     </div>
   </div>
 </header>
@@ -2168,9 +2690,38 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
 <div class="noti-panel" id="notiPanel" hidden aria-label="알림 센터"></div>
 
 <main class="wrap">
-  <div class="hero">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-main">
+      <div class="hero-text">
+        <div class="today-chip" id="todayChip"><span class="dot"></span>오늘</div>
+        <h2 id="heroTitle" data-i18n="hero.title">이번 주, 누구를 만나야 할까요?</h2>
+        <p data-i18n="hero.desc">카드를 누르면 직전 심방 메모와 진행 중인 기도제목을 한 화면에서 확인할 수 있습니다.</p>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="k" data-i18n="stat.all">전체 성도</div>
+            <div class="v" id="statAll">0</div>
+          </div>
+          <div class="stat alert">
+            <div class="k" data-i18n="stat.due">미심방 30일+</div>
+            <div class="v" id="statDue">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="stat.praying">진행 중 기도제목</div>
+            <div class="v" id="statPrayer">0</div>
+          </div>
+        </div>
+        <div class="sower-chip"><span data-i18n="hero.sower">🌾 좋은 땅에 뿌려진 말씀의 씨앗 · 심방으로 자라는 30배 · 60배 · 100배 믿음의 결실</span></div>
+      </div>
+      <div class="hero-media">
+        <div class="hero-banner" id="heroBanner" role="img" aria-label="목사님과 성도가 함께 예배하는 따뜻한 교회 일러스트"></div>
+        <div class="hero-verse-out" id="heroVerseOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dash-section" aria-labelledby="dashLabel">
     <div class="dash-wrap" id="dashWrap">
-      <div class="dash-bar"><span>오늘의 대시보드</span><button class="dash-toggle" id="dashToggle" type="button">접기 ▴</button></div>
+      <div class="dash-bar"><span id="dashLabel" data-i18n="dash.title">오늘의 대시보드</span><button class="dash-toggle" id="dashToggle" type="button" data-i18n="dash.collapse">접기 ▴</button></div>
       <div class="dash" id="dashGrid">
         <div class="w-card tv-strip" id="tvStrip" role="note" aria-label="지금 시각과 오늘의 시간 말씀"></div>
         <button class="w-card" id="wCare" type="button" aria-label="미심방 성도 보기"></button>
@@ -2180,67 +2731,50 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
         <button class="w-card" id="wPray" type="button" aria-label="기도 시간 도전 열기"></button>
       </div>
     </div>
-    <div class="hero-main">
-      <div class="hero-text">
-        <div class="today-chip" id="todayChip"><span class="dot"></span>오늘</div>
-        <h2>이번 주, 누구를 만나야 할까요?</h2>
-        <p>카드를 누르면 직전 심방 메모와 진행 중인 기도제목을 한 화면에서 확인할 수 있습니다.</p>
-        <div class="sower-chip">🌾 좋은 땅에 뿌려진 말씀의 씨앗 · 심방으로 자라는 30배 · 60배 · 100배 믿음의 결실</div>
-        <div class="hero-stats">
-          <div class="stat">
-            <div class="k">전체 성도</div>
-            <div class="v" id="statAll">0</div>
-          </div>
-          <div class="stat alert">
-            <div class="k">미심방 30일+</div>
-            <div class="v" id="statDue">0</div>
-          </div>
-          <div class="stat">
-            <div class="k">진행 중 기도제목</div>
-            <div class="v" id="statPrayer">0</div>
-          </div>
-        </div>
-      </div>
-      <div class="hero-banner" id="heroBanner" role="img" aria-label="목사님과 성도가 함께 예배하는 따뜻한 교회 일러스트"></div>
-    </div>
-  </div>
+  </section>
 
-  <div class="toolbar">
-    <div class="search">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="search" type="search" placeholder="이름·구역·기도제목으로 검색" autocomplete="off">
+  <section class="toolbar filterbar" aria-label="성도 목록 도구">
+    <div class="fb-main">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="이름·구역·기도제목으로 검색" data-i18n-ph="search.ph" autocomplete="off">
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip active" data-filter="all"><span data-i18n="filter.all">전체</span> <span class="n" id="cAll">0</span></button>
+        <button class="chip" data-filter="due"><span data-i18n="stat.due">미심방 30일+</span> <span class="n" id="cDue">0</span></button>
+        <button class="chip" data-filter="praying"><span data-i18n="filter.praying">기도중</span> <span class="n" id="cPray">0</span></button>
+      </div>
+      <button class="btn primary" id="btnAdd"><span data-i18n="btn.add">+ 성도 추가</span></button>
     </div>
-    <div class="chips" id="chips">
-      <button class="chip active" data-filter="all">전체 <span class="n" id="cAll">0</span></button>
-      <button class="chip" data-filter="due">미심방 30일+ <span class="n" id="cDue">0</span></button>
-      <button class="chip" data-filter="praying">기도중 <span class="n" id="cPray">0</span></button>
+    <div class="fb-tools">
+      <div class="tool-strip" id="toolStrip" aria-label="심방 도구">
+        <button class="btn small tool" id="btnBible" type="button" title="성경일독표 도전 (66권 · 1,189장)"><span aria-hidden="true">📖</span> <span data-i18n="tool.bible">성경일독표</span></button>
+        <button class="btn small tool" id="btnSelf" type="button" title="하루일과·심리 점검 자기관리"><span aria-hidden="true">🌿</span> <span data-i18n="tool.self">하루 점검</span></button>
+        <button class="btn small tool" id="btnCalendar" type="button" title="월간 심방 달력 (심방 기록 · 기도 응답 · 예약 심방)"><span aria-hidden="true">📅</span> <span data-i18n="tool.cal">심방 달력</span></button>
+        <button class="btn small tool" id="btnCcm" type="button" title="최신 CCM · 교계 뉴스를 유튜브에서 바로 보기"><span aria-hidden="true">🎬</span> <span data-i18n="tool.ccm">CCM · 뉴스</span></button>
+        <button class="btn small tool" id="btnGroups" type="button" title="소그룹 · 구역 나눔방"><span aria-hidden="true">👥</span> <span data-i18n="tool.groups">소그룹방</span></button>
+        <button class="btn small tool" id="btnPray" type="button" title="기도 시간 도전 타이머"><span aria-hidden="true">🙏</span> <span data-i18n="tool.pray">기도하기</span></button>
+        <button class="btn small tool" id="btnWeather" type="button" title="일주일 심방 날씨 (Open-Meteo · 열 때만 조회)"><span aria-hidden="true">🌤️</span> <span data-i18n="tool.weather">7일 날씨</span></button>
+        <label class="font-pick" title="글씨체 선택">
+          <span class="fp-ic">가</span>
+          <select id="fontPick" aria-label="글씨체 선택">
+            <option value="gothic">깔끔 고딕</option>
+            <option value="serif">단정 명조</option>
+            <option value="round">둥근 손글씨</option>
+            <option value="large">큰 글씨</option>
+          </select>
+        </label>
+      </div>
     </div>
-    <button class="btn primary" id="btnAdd">+ 성도 추가</button>
-    <button class="btn small" id="btnBible" type="button" title="성경일독표 도전 (66권 · 1,189장)">📖 성경일독표</button>
-    <button class="btn small" id="btnSelf" type="button" title="하루일과·심리 점검 자기관리">🌿 하루 점검</button>
-    <button class="btn small" id="btnCalendar" type="button" title="월간 심방 달력 (심방 기록 · 기도 응답 · 예약 심방)">📅 심방 달력</button>
-    <button class="btn small" id="btnCcm" type="button" title="최신 CCM · 교계 뉴스를 유튜브에서 바로 보기">🎬 CCM · 뉴스</button>
-    <button class="btn small" id="btnGroups" type="button" title="소그룹 · 구역 나눔방">👥 소그룹방</button>
-    <button class="btn small" id="btnPray" type="button" title="기도 시간 도전 타이머">🙏 기도하기</button>
-    <button class="btn small" id="btnWeather" type="button" title="일주일 섬방 날씨 (Open-Meteo · 열 때만 조회)">🌤️ 7일 날씨</button>
-    <label class="font-pick" title="글씨체 선택">
-      <span class="fp-ic">가</span>
-      <select id="fontPick" aria-label="글씨체 선택">
-        <option value="gothic">깔끔 고딕</option>
-        <option value="serif">단정 명조</option>
-        <option value="round">둥근 손글씨</option>
-        <option value="large">큰 글씨</option>
-      </select>
-    </label>
-  </div>
+  </section>
 
   <section class="grid" id="list" aria-live="polite"></section>
 
   <div class="foot-note">
     <div class="l">
-      <span>🔒 모든 기록은 이 브라우저의 localStorage에만 저장됩니다. 서버로 전송되거나 다른 사람과 공유되지 않습니다.</span>
+      <span data-i18n="footer.lock">🔒 모든 기록은 이 브라우저의 localStorage에만 저장됩니다. 서버로 전송되거나 다른 사람과 공유되지 않습니다.</span>
     </div>
-    <span>실명 대신 이니셜·별칭 사용을 권합니다</span>
+    <span data-i18n="footer.tip">실명 대신 이니셜·별칭 사용을 권합니다</span>
   </div>
 </main>
 
@@ -2259,8 +2793,8 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
   </div>
 
   <div class="mv-theme">
-    <div class="mt-k">우리의 주제 말씀 · 이사야 40:31</div>
-    <p>“오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리가 날개치며 올라감 같을 것이요 달음박질하여도 곤비하지 아니하겠고 걸어가도 피곤하지 아니하리로다”</p>
+    <div class="mt-k" data-i18n="member.theme">우리의 주제 말씀 · 이사야 40:31</div>
+    <p>“<span data-i18n="verse.text">오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리가 날개치며 올라감 같을 것이요 달음박질하여도 곤비하지 아니하겠고 걸어가도 피곤하지 아니하리로다</span>”</p>
   </div>
 
   <div class="member-note">이 화면은 <b>성도가 보는 쪽지함</b>입니다. 기도 요청을 보내면 목회자의 기도제목 목록에 바로 추가되고, 목회자 화면과 이 화면이 새로고침 없이 이어집니다.</div>
@@ -2276,9 +2810,9 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
 
   <div class="composer">
     <div class="composer-tabs" role="group" aria-label="보낼 종류">
-      <button type="button" data-mkind="prayer" class="on">기도 요청</button>
-      <button type="button" data-mkind="intercede">🙏 중보기도</button>
-      <button type="button" data-mkind="note">쪽지</button>
+      <button type="button" data-mkind="prayer" class="on" data-i18n="member.prayer">기도 요청</button>
+      <button type="button" data-mkind="intercede" data-i18n="member.intercede">🙏 중보기도</button>
+      <button type="button" data-mkind="note" data-i18n="member.note">쪽지</button>
     </div>
     <div class="pw-help" id="pwHelp">
       <div class="pw-head"><b>✍️ 구체적인 기도제목 쓰는 법</b><button type="button" id="pwToggle" aria-expanded="true">접기 ▴</button></div>
@@ -2296,7 +2830,7 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
         <button type="button" data-pwtpl="thanks">🙏 감사·결단</button>
       </div>
     </div>
-    <input id="mvTitle" placeholder="제목 (예: 아버지 수술을 위해)" maxlength="60" autocomplete="off">
+    <input id="mvTitle" placeholder="제목 (예: 아버지 수술을 위해)" data-i18n-ph="member.titlePh" maxlength="60" autocomplete="off">
     <div class="cause-pick">
       <div class="cause-pick-h">🔍 지금 마음의 원인 (선택 · 여러 개 가능)</div>
       <div class="cause-chips" id="mvCauses"></div>
@@ -2306,12 +2840,12 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
       <button type="button" data-pwmode="free">자유롭게 쓰기</button>
     </div>
     <div class="pw-struct" id="pwStruct">
-      <label class="pws"><b>① 지금 상황</b><input id="mvS1" maxlength="140" placeholder="예: 지난주부터 어머니가 병원에 입원해 있습니다" autocomplete="off"></label>
-      <label class="pws"><b>② 마음·어려움</b><input id="mvS2" maxlength="140" placeholder="예: 밤에 잠이 잘 오지 않고 마음이 조급합니다" autocomplete="off"></label>
-      <label class="pws"><b>③ 구체적 간구</b><input id="mvS3" maxlength="140" placeholder="예: 이번 주 검사 결과가 좋게 나오도록" autocomplete="off"></label>
-      <label class="pws"><b>④ 감사·고백 <i>(선택)</i></b><input id="mvS4" maxlength="140" placeholder="예: 가족이 함께해 주셔서 감사합니다" autocomplete="off"></label>
+      <label class="pws"><b data-i18n="member.s1">① 지금 상황</b><input id="mvS1" maxlength="140" placeholder="예: 지난주부터 어머니가 병원에 입원해 있습니다" autocomplete="off"></label>
+      <label class="pws"><b data-i18n="member.s2">② 마음·어려움</b><input id="mvS2" maxlength="140" placeholder="예: 밤에 잠이 잘 오지 않고 마음이 조급합니다" autocomplete="off"></label>
+      <label class="pws"><b data-i18n="member.s3">③ 구체적 간구</b><input id="mvS3" maxlength="140" placeholder="예: 이번 주 검사 결과가 좋게 나오도록" autocomplete="off"></label>
+      <label class="pws"><b data-i18n="member.s4">④ 감사·고백 <i>(선택)</i></b><input id="mvS4" maxlength="140" placeholder="예: 가족이 함께해 주셔서 감사합니다" autocomplete="off"></label>
     </div>
-    <textarea id="mvBody" placeholder="내용을 적어 주세요. 보내면 목회자에게 바로 전달됩니다." maxlength="600" style="display:none"></textarea>
+    <textarea id="mvBody" placeholder="내용을 적어 주세요. 보내면 목회자에게 바로 전달됩니다." data-i18n-ph="member.bodyPh" maxlength="600" style="display:none"></textarea>
     <div class="place-box sos-box" id="mvSosBox" hidden>
       <div class="place-head"><b>🚨 긴급 심방 SOS</b><span>보내면 목회자 화면 최상단에 즉시 알림이 뜹니다</span></div>
       <div class="place-chips sos-chips" id="mvSosChips">
@@ -2362,11 +2896,11 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
     <div class="composer-foot">
       <span class="hint" id="mvHint">보내면 목회자 화면에 0초 만에 도착합니다</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn small" id="mvGroupsBtn" type="button" aria-expanded="false">👥 소그룹방</button>
-        <button class="btn small" id="mvPlaceToggle" type="button" aria-expanded="false" aria-controls="mvPlaceBox">📍 장소 공유</button>
-        <button class="btn small danger-ghost" id="mvClear" type="button">대화 비우기</button>
-        <button class="btn small primary" id="mvSend" type="button">기도 요청 보내기</button>
-        <button class="btn small" id="mvPrayBtn" type="button" title="기도 시간 도전 타이머">🙏 기도하기</button>
+        <button class="btn small" id="mvGroupsBtn" type="button" aria-expanded="false" data-i18n="member.groups">👥 소그룹방</button>
+        <button class="btn small" id="mvPlaceToggle" type="button" aria-expanded="false" aria-controls="mvPlaceBox" data-i18n="member.place">📍 장소 공유</button>
+        <button class="btn small danger-ghost" id="mvClear" type="button" data-i18n="member.clear">대화 비우기</button>
+        <button class="btn small primary" id="mvSend" type="button" data-i18n="member.send">기도 요청 보내기</button>
+        <button class="btn small" id="mvPrayBtn" type="button" title="기도 시간 도전 타이머" data-i18n="member.prayBtn">🙏 기도하기</button>
       </div>
     </div>
   </div>
@@ -2374,9 +2908,9 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
   <div class="mv-faith" id="mvFaith"></div>
 
   <div class="mv-amen" id="mvAmenCard">
-    <div class="mva-head">🙏 오늘의 모든 기도제목과 염려를 주님께 맡겨 드립니다</div>
+    <div class="mva-head" data-i18n="member.amenHead">🙏 오늘의 모든 기도제목과 염려를 주님께 맡겨 드립니다</div>
     <p class="mva-text">제가 다 헤아릴 수 없는 일도 주님께서 함께 걸어 주실 줄 믿습니다. 오늘 하루도 주님 손에 맡기고 평안히 잠들겠습니다.</p>
-    <button class="btn small primary" id="mvAmen" type="button">🙏 아멘, 주님께 맡깁니다</button>
+    <button class="btn small primary" id="mvAmen" type="button" data-i18n="member.amen">🙏 아멘, 주님께 맡깁니다</button>
   </div>
 </div>
 
@@ -2433,6 +2967,15 @@ html[data-layout="mobile"] .sower-layer::after{background:rgba(250,247,242,.9)}
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19h16"/></svg>
   <span>앱으로 설치</span>
 </button>
+
+<!-- 모바일 하단 탭바 (모바일용 화면에서만 보입니다) -->
+<nav class="tabbar" id="tabbar" aria-label="빠른 이동">
+  <button class="tb-item on" type="button" data-tab="list" aria-current="page"><span class="tb-ic" aria-hidden="true">🏠</span><span class="tb-tx" data-i18n="tab.list">성도</span></button>
+  <button class="tb-item" type="button" data-tab="calendar"><span class="tb-ic" aria-hidden="true">📅</span><span class="tb-tx" data-i18n="tab.cal">심방달력</span></button>
+  <button class="tb-item tb-key" type="button" data-tab="add"><span class="tb-ic" aria-hidden="true">＋</span><span class="tb-tx" data-i18n="tab.add">성도 추가</span></button>
+  <button class="tb-item" type="button" data-tab="pray"><span class="tb-ic" aria-hidden="true">🙏</span><span class="tb-tx" data-i18n="tab.pray">기도</span></button>
+  <button class="tb-item" type="button" data-tab="more"><span class="tb-ic" aria-hidden="true">⋯</span><span class="tb-tx" data-i18n="tab.more">더보기</span></button>
+</nav>
 
 <!-- PWA 홈 화면 추가 안내 (iOS) -->
 <div class="pwa-tip" id="pwaTip" role="note" hidden>
@@ -2590,8 +3133,11 @@ function todayISO(){
 var WEEKDAY = ['일','월','화','수','목','금','토'];
 function todayLabel(d){
   d = d || new Date();
-  return d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0') +
-    ' (' + WEEKDAY[d.getDay()] + ')';
+  var base = d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0');
+  if(curLang() !== 'ko'){
+    try{ return base + ' (' + d.toLocaleDateString(localeCode(), {weekday:'short'}) + ')'; }catch(e){}
+  }
+  return base + ' (' + WEEKDAY[d.getDay()] + ')';
 }
 /* =========================================================
    v4 — 시각 · 시간 말씀 위젯 (지금 H시 M분 → 실제 성경 구절)
@@ -2650,14 +3196,15 @@ function paintTimeVerse(){
   if(!el) return;
   var d = new Date();
   var hh = d.getHours(), mm = d.getMinutes();
-  var key = hh + ':' + mm;
+  var lang = curLang();
+  var key = lang + '|' + hh + ':' + mm;
   if(el.getAttribute('data-t') === key) return;
   el.setAttribute('data-t', key);
-  var v = verseForTime(d);
+  var v = (lang === 'ko') ? verseForTime(d) : {ref:T('verse.ref'), text:T('verse.text'), exact:false};
   var pad = function(n){ return (n < 10 ? '0' : '') + n; };
   el.innerHTML = '<div class="w-top"><span class="w-ic">⏰</span><b>' + pad(hh) + ':' + pad(mm) + '</b>' +
-    '<span class="w-hm">' + hh + '시 ' + mm + '분</span></div>' +
-    '<div class="w-ref">' + (v.exact ? '시간 말씀 · ' : '') + esc(v.ref) + '</div>' +
+    '<span class="w-hm">' + (lang === 'ko' ? (hh + '시 ' + mm + '분') : (pad(hh) + ':' + pad(mm))) + '</span></div>' +
+    '<div class="w-ref">' + (lang === 'ko' && v.exact ? T('w.timeRef') + ' · ' : '') + esc(v.ref) + '</div>' +
     '<div class="w-text">“' + esc(v.text) + '”</div>';
 }
 
@@ -2765,28 +3312,28 @@ function paintWidgets(){
   });
   (DB.messages || []).forEach(function(x){ if(x.kind === 'intercede' && !x.prayerId) inter++; });
   var el2 = document.getElementById('wCare');
-  if(el2) el2.innerHTML = '<div class="w-top"><span class="w-ic">🧭</span><span>심방 · 기도</span></div>' +
-    '<div class="w-big">' + due + '<span>명</span></div>' +
-    '<div class="w-sub">30일+ 미심방 · 기도 ' + praying + '건' + (inter ? ' · 🙏 중보 ' + inter : '') + '</div>';
+  if(el2) el2.innerHTML = '<div class="w-top"><span class="w-ic">🧭</span><span>' + esc(T('w.care')) + '</span></div>' +
+    '<div class="w-big">' + due + '<span>' + esc(T('w.people')) + '</span></div>' +
+    '<div class="w-sub">' + esc(tf('w.careSub', {n:praying})) + (inter ? ' · 🙏 ' + inter : '') + '</div>';
   var el3 = document.getElementById('wBibleCard');
-  if(el3) el3.innerHTML = '<div class="w-top"><span class="w-ic">📖</span><span>성경일독 · 크레딧</span></div>' +
+  if(el3) el3.innerHTML = '<div class="w-top"><span class="w-ic">📖</span><span>' + esc(T('w.bible')) + '</span></div>' +
     '<div class="w-big">' + (top ? bibleStats(top).pct : 0) + '<span>%</span></div>' +
-    '<div class="w-sub">' + (top ? esc(top.name + ' ' + top.honorific) : '기록 없음') + ' · 66권</div>' +
-    '<div class="w-mini">' + (near ? '<span class="w-tag gold">쿠폰 임박 ' + near + '명</span>' : '<span class="w-tag">100 크레딧 도전</span>') + '</div>';
+    '<div class="w-sub">' + (top ? esc(top.name + ' ' + top.honorific) : '—') + ' · ' + (curLang() === 'ko' ? '66권' : '66') + '</div>' +
+    '<div class="w-mini">' + (near ? '<span class="w-tag gold">' + esc(tf('w.coupNear', {n:near})) + '</span>' : '<span class="w-tag">' + esc(T('w.creditGoal')) + '</span>') + '</div>';
   var scList = (DB.selfcare && DB.selfcare.pastor) || [];
   var today = todayISO();
   var todaySc = scList.filter(function(x){ return x.date === today; })[0];
   var mo = todaySc ? SELF_MOODS.filter(function(k){ return k.key === todaySc.mood; })[0] : null;
   var el4 = document.getElementById('wSelfCard');
-  if(el4) el4.innerHTML = '<div class="w-top"><span class="w-ic">🌿</span><span>오늘 하루 점검</span></div>' +
-    '<div class="w-big" style="font-size:16px">' + (mo ? mo.label : '아직 기록 전') + '</div>' +
-    '<div class="w-sub">' + (todaySc ? '루틴 ' + (todaySc.routines || []).length + ' / 5 완료' : '오늘의 마음을 남겨 보세요') + '</div>';
+  if(el4) el4.innerHTML = '<div class="w-top"><span class="w-ic">🌿</span><span>' + esc(T('w.self')) + '</span></div>' +
+    '<div class="w-big" style="font-size:16px">' + (mo ? esc(mo.label) : esc(T('w.selfNone'))) + '</div>' +
+    '<div class="w-sub">' + (todaySc ? '루틴 ' + (todaySc.routines || []).length + ' / 5' : esc(T('w.selfHint'))) + '</div>';
   var el6 = document.getElementById('wPray');
   if(el6){
     var ps = prayTodaySec(), po = prayLoad();
-    el6.innerHTML = '<div class="w-top"><span class="w-ic">🙏</span><span>기도 시간</span></div>' +
-      '<div class="w-big" style="font-size:18px">' + (ps ? (Math.floor(ps / 60) + '분 ' + (ps % 60) + '초') : '00:00') + '</div>' +
-      '<div class="w-sub">' + (ps ? '오늘 ' + Math.floor(ps / 60) + '분 기도' : '눌러서 기도 시작') + ' · 누적 ' + po.total.sessions + '회</div>';
+    el6.innerHTML = '<div class="w-top"><span class="w-ic">🙏</span><span>' + esc(T('w.pray')) + '</span></div>' +
+      '<div class="w-big" style="font-size:18px">' + (ps ? (Math.floor(ps / 60) + ':' + String(ps % 60).padStart(2,'0')) : '00:00') + '</div>' +
+      '<div class="w-sub">' + (ps ? (Math.floor(ps / 60) + ' min')  : esc(T('w.prayNone'))) + ' · ' + esc(tf('w.prayTotal', {n:po.total.sessions})) + '</div>';
   }
   var el5 = document.getElementById('wCalendar');
   if(el5){
@@ -2796,9 +3343,9 @@ function paintWidgets(){
     var monthPlans = calSchedule().filter(function(s){ return calMonthOf(s.date) === calMonthOf(tiso); }).length;
     var visitsThisMonth = 0;
     DB.members.forEach(function(m){ (m.visits || []).forEach(function(v){ if(calMonthOf(v.date) === calMonthOf(tiso)) visitsThisMonth++; }); });
-    el5.innerHTML = '<div class="w-top"><span class="w-ic">📅</span><span>심방 달력</span></div>' +
-      '<div class="w-big" style="font-size:16px">' + (upcoming ? fmtDate(upcoming.date) + (upcoming.time ? ' ' + upcoming.time : '') : '예약 없음') + '</div>' +
-      '<div class="w-sub">' + (upcoming ? esc(calMemberLabel(upcoming.memberId)) : '날짜를 눌러 일정을 잡아 보세요') + ' · 이번 달 기록 ' + visitsThisMonth + ' · 예약 ' + monthPlans + '</div>';
+    el5.innerHTML = '<div class="w-top"><span class="w-ic">📅</span><span>' + esc(T('w.cal')) + '</span></div>' +
+      '<div class="w-big" style="font-size:16px">' + (upcoming ? fmtDate(upcoming.date) + (upcoming.time ? ' ' + upcoming.time : '') : esc(T('w.calNone'))) + '</div>' +
+      '<div class="w-sub">' + (upcoming ? esc(calMemberLabel(upcoming.memberId)) : esc(T('w.calHint'))) + ' · ' + esc(tf('w.calStat', {a:visitsThisMonth, b:monthPlans})) + '</div>';
   }
 }
 function toggleNoti(force){
@@ -2817,11 +3364,11 @@ function initDash(){
   var collapsed = false;
   try{ collapsed = localStorage.getItem(DASH_KEY) === '0'; }catch(e){}
   wrap.classList.toggle('collapsed', collapsed);
-  btn.textContent = collapsed ? '펼치기 ▾' : '접기 ▴';
+  btn.textContent = collapsed ? T('dash.expand') : T('dash.collapse');
   btn.onclick = function(){
     var c = !wrap.classList.contains('collapsed');
     wrap.classList.toggle('collapsed', c);
-    btn.textContent = c ? '펼치기 ▾' : '접기 ▴';
+    btn.textContent = c ? T('dash.expand') : T('dash.collapse');
     try{ localStorage.setItem(DASH_KEY, c ? '0' : '1'); }catch(e){}
   };
 }
@@ -2830,9 +3377,10 @@ function paintToday(){
   var el = document.getElementById('todayChip');
   if(!el) return;
   var t = todayLabel();
-  if(el.getAttribute('data-day') === t) return;
+  if(el.getAttribute('data-day') === t && el.getAttribute('data-lang') === curLang()) return;
   el.setAttribute('data-day', t);
-  el.innerHTML = '<span class="dot"></span>오늘 · <b>' + t + '</b>';
+  el.setAttribute('data-lang', curLang());
+  el.innerHTML = '<span class="dot"></span>' + esc(T('hero.today')) + ' · <b>' + t + '</b>';
 }
 function daysSince(iso){
   if(!iso) return null;
@@ -2855,6 +3403,472 @@ function esc(s){
   return String(s==null?'':s).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
   });
+}
+
+/* =========================================================
+   v15 — 🌐 다국어 (9개 언어) · localStorage('simbang_lang_v1')
+   - 정적 UI는 [data-i18n] / [data-i18n-ph] / [data-i18n-title]
+   - 재렌더되는 부분(대시보드·카드)은 T() 로 바로 넣는다
+   ========================================================= */
+var LANG_KEY = 'simbang_lang_v1';
+var LANG_CODES = ['ko','en','ja','zh','es','fr','de','pt','id'];
+var LANG_META = {
+  ko:{flag:'🇰🇷', label:'한국어'}, en:{flag:'🇺🇸', label:'English'}, ja:{flag:'🇯🇵', label:'日本語'},
+  zh:{flag:'🇨🇳', label:'中文'}, es:{flag:'🇪🇸', label:'Español'}, fr:{flag:'🇫🇷', label:'Français'},
+  de:{flag:'🇩🇪', label:'Deutsch'}, pt:{flag:'🇵🇹', label:'Português'}, id:{flag:'🇮🇩', label:'Bahasa Indonesia'}
+};
+var I18N = {
+  ko:{
+    'app.title':'심방노트', 'app.sub':'심방 전 1분 요약 · 심방 후 3분 기록',
+    'role.pastor':'목회자용', 'role.member':'성도용',
+    'layout.pc':'PC용', 'layout.mobile':'모바일용',
+    'chip.auth':'소속 인증 필요', 'chip.blur':'화면 가리기', 'chip.music':'스노우 BGM',
+    'chip.live':'실시간 연결', 'chip.local':'이 브라우저에만 저장 · 서버 전송 0건',
+    'hero.today':'오늘', 'hero.badge':'함께 걷는 심방 · 100 크레딧 도전',
+    'hero.title':'이번 주, 누구를 만나야 할까요?',
+    'hero.desc':'카드를 누르면 직전 심방 메모와 진행 중인 기도제목을 한 화면에서 확인할 수 있습니다.',
+    'hero.sower':'좋은 땅에 뿌려진 말씀의 씨앗 · 심방으로 자라는 30배 · 60배 · 100배 믿음의 결실',
+    'stat.all':'전체 성도', 'stat.due':'미심방 30일+', 'stat.praying':'진행 중 기도제목',
+    'dash.title':'오늘의 대시보드', 'dash.collapse':'접기 ▴', 'dash.expand':'펴기 ▾',
+    'w.care':'심방 · 기도', 'w.bible':'성경일독 · 크레딧', 'w.self':'오늘 하루 점검',
+    'w.cal':'심방 달력', 'w.pray':'기도 시간', 'w.timeRef':'시간 말씀',
+    'w.people':'명', 'w.careSub':'30일+ 미심방 · 기도 {n}건', 'w.selfNone':'아직 기록 전',
+    'w.selfHint':'오늘의 마음을 남겨 보세요', 'w.prayNone':'눌러서 기도 시작', 'w.prayTotal':'누적 {n}회',
+    'w.calNone':'예약 없음', 'w.calHint':'날짜를 눌러 일정을 잡아 보세요', 'w.calStat':'이번 달 기록 {a} · 예약 {b}',
+    'w.coupNear':'쿠폰 임박 {n}명', 'w.creditGoal':'100 크레딧 도전',
+    'search.ph':'이름·구역·기도제목으로 검색',
+    'filter.all':'전체', 'filter.praying':'기도중',
+    'btn.add':'+ 성도 추가',
+    'tool.bible':'성경일독표', 'tool.self':'하루 점검', 'tool.cal':'심방 달력', 'tool.ccm':'CCM · 뉴스',
+    'tool.groups':'소그룹방', 'tool.pray':'기도하기', 'tool.weather':'7일 날씨',
+    'tab.list':'성도', 'tab.cal':'심방달력', 'tab.add':'성도 추가', 'tab.pray':'기도', 'tab.more':'더보기',
+    'verse.ref':'이사야 40:31',
+    'verse.text':'오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리가 날개치며 올라감 같을 것이요 달음박질하여도 곤비하지 아니하겠고 걸어가도 피곤하지 아니하리로다',
+    'card.prayer':'기도제목', 'card.last':'최근 심방', 'card.open':'1분 요약 열기', 'card.none':'기록 없음',
+    'member.theme':'우리의 주제 말씀 · 이사야 40:31',
+    'member.prayer':'기도 요청', 'member.intercede':'🙏 중보기도', 'member.note':'쪽지',
+    'member.s1':'① 지금 상황', 'member.s2':'② 마음·어려움', 'member.s3':'③ 구체적 간구', 'member.s4':'④ 감사·고백 (선택)',
+    'member.titlePh':'제목 (예: 아버지 수술을 위해)',
+    'member.bodyPh':'내용을 적어 주세요. 보내면 목회자에게 바로 전달됩니다.',
+    'member.send':'기도 요청 보내기',
+    'member.groups':'👥 소그룹방', 'member.place':'📍 장소 공유', 'member.clear':'대화 비우기', 'member.prayBtn':'🙏 기도하기',
+    'member.amenHead':'🙏 오늘의 모든 기도제목과 염려를 주님께 맡겨 드립니다',
+    'member.amen':'🙏 아멘, 주님께 맡깁니다',
+    'member.prayers':'내 기도제목 · 목록 보기',
+    'footer.lock':'🔒 모든 기록은 이 브라우저의 localStorage에만 저장됩니다. 서버로 전송되거나 다른 사람과 공유되지 않습니다.',
+    'footer.tip':'실명 대신 이니셜·별칭 사용을 권합니다'
+  },
+  en:{
+    'app.title':'SimbangNote', 'app.sub':'1-min before · 3-min after a visit',
+    'role.pastor':'Pastor', 'role.member':'Member',
+    'layout.pc':'Desktop', 'layout.mobile':'Mobile',
+    'chip.auth':'Verify church', 'chip.blur':'Hide screen', 'chip.music':'Snow BGM',
+    'chip.live':'Live link', 'chip.local':'Saved only in this browser · 0 sent to a server',
+    'hero.today':'Today', 'hero.badge':'Walking together · 100 credit goal',
+    'hero.title':'Who should I visit this week?',
+    'hero.desc':'Tap a card to see the last visit note and open prayer requests in one screen.',
+    'hero.sower':'Seed sown on good soil · 30, 60, 100 times the fruit through visits',
+    'stat.all':'Members', 'stat.due':'No visit 30d+', 'stat.praying':'Open requests',
+    'dash.title':'Today', 'dash.collapse':'Hide ▴', 'dash.expand':'Show ▾',
+    'w.care':'Visits · prayer', 'w.bible':'Bible plan · credits', 'w.self':'Self check-in',
+    'w.cal':'Visit calendar', 'w.pray':'Prayer time', 'w.timeRef':'Verse of the hour',
+    'w.people':' people', 'w.careSub':'30d+ no visit · {n} prayers', 'w.selfNone':'Not checked yet',
+    'w.selfHint':'Leave today\u2019s mood', 'w.prayNone':'Tap to start', 'w.prayTotal':'total {n}',
+    'w.calNone':'No plans', 'w.calHint':'Tap a date to plan', 'w.calStat':'This month: {a} visits · {b} plans',
+    'w.coupNear':'{n} near coupon', 'w.creditGoal':'100 credit goal',
+    'search.ph':'Search name, district, prayer',
+    'filter.all':'All', 'filter.praying':'Praying',
+    'btn.add':'+ Add member',
+    'tool.bible':'Bible plan', 'tool.self':'Self check', 'tool.cal':'Calendar', 'tool.ccm':'CCM · News',
+    'tool.groups':'Groups', 'tool.pray':'Pray', 'tool.weather':'7-day weather',
+    'tab.list':'Members', 'tab.cal':'Calendar', 'tab.add':'Add', 'tab.pray':'Pray', 'tab.more':'More',
+    'verse.ref':'Isaiah 40:31',
+    'verse.text':'But those who hope in the LORD will renew their strength. They will soar on wings like eagles; they will run and not grow weary, they will walk and not be faint.',
+    'card.prayer':'Prayer', 'card.last':'Last visit', 'card.open':'Open 1-min summary', 'card.none':'No record',
+    'member.theme':'Our theme verse · Isaiah 40:31',
+    'member.prayer':'Prayer request', 'member.intercede':'🙏 Intercession', 'member.note':'Note',
+    'member.s1':'① Situation now', 'member.s2':'② Feelings & struggle', 'member.s3':'③ Specific request', 'member.s4':'④ Thanks & faith (optional)',
+    'member.titlePh':'Title (e.g. For my father\u2019s surgery)',
+    'member.bodyPh':'Write your message. It goes straight to your pastor.',
+    'member.send':'Send prayer request',
+    'member.groups':'👥 Small groups', 'member.place':'📍 Share a place', 'member.clear':'Clear chat', 'member.prayBtn':'🙏 Pray',
+    'member.amenHead':'🙏 I entrust every prayer and worry of today to the Lord',
+    'member.amen':'🙏 Amen, I leave it with the Lord',
+    'member.prayers':'My prayer requests · view list',
+    'footer.lock':'🔒 Everything is stored only in this browser\u2019s localStorage. Nothing is sent to a server or shared.',
+    'footer.tip':'Initials or a nickname are safer than a real name'
+  },
+  ja:{
+    'app.title':'シンバンノート', 'app.sub':'訪問前1分要約・訪問後3分記録',
+    'role.pastor':'牧師用', 'role.member':'信徒用',
+    'layout.pc':'PC用', 'layout.mobile':'モバイル用',
+    'chip.auth':'所属認証が必要', 'chip.blur':'画面を隠す', 'chip.music':'スノーBGM',
+    'chip.live':'リアルタイム接続', 'chip.local':'このブラウザにのみ保存・サーバー送信0件',
+    'hero.today':'今日', 'hero.badge':'ともに歩む訪問・100クレジット挑戦',
+    'hero.title':'今週、誰を訪ねましょうか？',
+    'hero.desc':'カードを押すと、前回の訪問メモと進行中の祈り題を一画面で確認できます。',
+    'hero.sower':'良い地に蒔かれたみことばの種・訪問で実る30倍・60倍・100倍の実',
+    'stat.all':'全信徒', 'stat.due':'30日以上未訪問', 'stat.praying':'進行中の祈り題',
+    'dash.title':'今日のダッシュボード', 'dash.collapse':'閉じる ▴', 'dash.expand':'開く ▾',
+    'w.care':'訪問・祈り', 'w.bible':'聖書通読・クレジット', 'w.self':'今日のセルフチェック',
+    'w.cal':'訪問カレンダー', 'w.pray':'祈りの時間', 'w.timeRef':'時のみことば',
+    'w.people':'名', 'w.careSub':'30日+未訪問 · 祈り{n}件', 'w.selfNone':'まだ記録なし',
+    'w.selfHint':'今日の心を残しましょう', 'w.prayNone':'押して祈りを開始', 'w.prayTotal':'累計{n}回',
+    'w.calNone':'予定なし', 'w.calHint':'日付を押して予定を立てる', 'w.calStat':'今月 {a}件 · 予定 {b}件',
+    'w.coupNear':'クーポン間近 {n}名', 'w.creditGoal':'100クレジット挑戦',
+    'search.ph':'名前・地区・祈り題で検索',
+    'filter.all':'すべて', 'filter.praying':'祈り中',
+    'btn.add':'+ 信徒を追加',
+    'tool.bible':'聖書通読', 'tool.self':'セルフチェック', 'tool.cal':'訪問カレンダー', 'tool.ccm':'CCM・ニュース',
+    'tool.groups':'小グループ', 'tool.pray':'祈る', 'tool.weather':'7日間の天気',
+    'tab.list':'信徒', 'tab.cal':'カレンダー', 'tab.add':'追加', 'tab.pray':'祈り', 'tab.more':'その他',
+    'verse.ref':'イザヤ 40:31',
+    'verse.text':'しかし、主を待ち望む者は新しく力を得、鷲のように翼をかって上ることができる。走ってもたゆまず、歩いても疲れない。',
+    'card.prayer':'祈り題', 'card.last':'前回の訪問', 'card.open':'1分要約を開く', 'card.none':'記録なし',
+    'member.theme':'私たちの主題のみことば・イザヤ 40:31',
+    'member.prayer':'祈りの願い', 'member.intercede':'🙏 とりなし', 'member.note':'メッセージ',
+    'member.s1':'① 今の状況', 'member.s2':'② 心・困難', 'member.s3':'③ 具体的な願い', 'member.s4':'④ 感謝・告白（任意）',
+    'member.titlePh':'タイトル（例：父の手術のために）',
+    'member.bodyPh':'内容を書いてください。牧師にすぐ届きます。',
+    'member.send':'祈りの願いを送る',
+    'member.groups':'👥 小グループ', 'member.place':'📍 場所を共有', 'member.clear':'会話を消す', 'member.prayBtn':'🙏 祈る',
+    'member.amenHead':'🙏 今日のすべての祈り題と心配を主にお委ねします',
+    'member.amen':'🙏 アーメン、主にお委ねします',
+    'member.prayers':'私の祈り題・一覧を見る',
+    'footer.lock':'🔒 すべての記録はこのブラウザのlocalStorageにのみ保存されます。サーバー送信や共有はありません。',
+    'footer.tip':'実名よりイニシャル・ニックネームをおすすめします'
+  },
+  zh:{
+    'app.title':'探访笔记', 'app.sub':'探访前1分钟摘要 · 探访后3分钟记录',
+    'role.pastor':'牧者版', 'role.member':'信徒版',
+    'layout.pc':'电脑版', 'layout.mobile':'手机版',
+    'chip.auth':'需所属认证', 'chip.blur':'隐藏画面', 'chip.music':'雪景BGM',
+    'chip.live':'实时连接', 'chip.local':'仅保存在此浏览器 · 不发送到服务器',
+    'hero.today':'今天', 'hero.badge':'同行探访 · 100积分挑战',
+    'hero.title':'这周该去探望谁？',
+    'hero.desc':'点击卡片，即可在一屏看到上次探访记录和进行中的代祷事项。',
+    'hero.sower':'撒在好土里的道种 · 借探访结出三十倍、六十倍、一百倍的果子',
+    'stat.all':'信徒总数', 'stat.due':'30天以上未探访', 'stat.praying':'进行中代祷',
+    'dash.title':'今日看板', 'dash.collapse':'收起 ▴', 'dash.expand':'展开 ▾',
+    'w.care':'探访 · 代祷', 'w.bible':'读经计划 · 积分', 'w.self':'今日自我关怀',
+    'w.cal':'探访日历', 'w.pray':'祷告时间', 'w.timeRef':'此刻经文',
+    'w.people':'人', 'w.careSub':'30天+未探访 · 代祷{n}件', 'w.selfNone':'还没有记录',
+    'w.selfHint':'记录今天的心情', 'w.prayNone':'点击开始祷告', 'w.prayTotal':'累计{n}次',
+    'w.calNone':'暂无计划', 'w.calHint':'点击日期安排日程', 'w.calStat':'本月记录 {a} · 计划 {b}',
+    'w.coupNear':'{n}人即将获得优惠券', 'w.creditGoal':'100积分挑战',
+    'search.ph':'按姓名、区域、代祷事项搜索',
+    'filter.all':'全部', 'filter.praying':'代祷中',
+    'btn.add':'+ 添加信徒',
+    'tool.bible':'读经计划', 'tool.self':'自我关怀', 'tool.cal':'探访日历', 'tool.ccm':'CCM · 新闻',
+    'tool.groups':'小组', 'tool.pray':'祷告', 'tool.weather':'7天天气',
+    'tab.list':'信徒', 'tab.cal':'日历', 'tab.add':'添加', 'tab.pray':'祷告', 'tab.more':'更多',
+    'verse.ref':'以赛亚书 40:31',
+    'verse.text':'但那等候耶和华的必重新得力。他们必如鹰展翅上腾；他们奔跑却不困倦，行走却不疲乏。',
+    'card.prayer':'代祷', 'card.last':'上次探访', 'card.open':'打开1分钟摘要', 'card.none':'暂无记录',
+    'member.theme':'我们的主题经文 · 以赛亚书 40:31',
+    'member.prayer':'代祷请求', 'member.intercede':'🙏 代祷', 'member.note':'留言',
+    'member.s1':'① 现在的情况', 'member.s2':'② 心情与难处', 'member.s3':'③ 具体的祈求', 'member.s4':'④ 感恩与信靠（可选）',
+    'member.titlePh':'标题（例如：为父亲的手术）',
+    'member.bodyPh':'请写下内容，会立刻传达给牧者。',
+    'member.send':'发送代祷请求',
+    'member.groups':'👥 小组', 'member.place':'📍 分享地点', 'member.clear':'清空对话', 'member.prayBtn':'🙏 祷告',
+    'member.amenHead':'🙏 我把今天所有的祷告与忧虑交托给主',
+    'member.amen':'🙏 阿们，交托给主',
+    'member.prayers':'我的代祷事项 · 查看列表',
+    'footer.lock':'🔒 所有记录仅保存在此浏览器的 localStorage 中，不会传送到服务器或与他人共享。',
+    'footer.tip':'建议使用缩写或昵称代替真实姓名'
+  },
+  es:{
+    'app.title':'Nota de Visita', 'app.sub':'1 min antes · 3 min después de la visita',
+    'role.pastor':'Pastor', 'role.member':'Miembro',
+    'layout.pc':'Escritorio', 'layout.mobile':'Móvil',
+    'chip.auth':'Verificar iglesia', 'chip.blur':'Ocultar pantalla', 'chip.music':'Música suave',
+    'chip.live':'En vivo', 'chip.local':'Solo en este navegador · 0 enviado al servidor',
+    'hero.today':'Hoy', 'hero.badge':'Caminando juntos · meta 100 créditos',
+    'hero.title':'¿A quién debo visitar esta semana?',
+    'hero.desc':'Toca una tarjeta para ver la última nota de visita y las peticiones de oración en una sola pantalla.',
+    'hero.sower':'Semilla sembrada en buena tierra · fruto al 30, 60 y 100 por las visitas',
+    'stat.all':'Miembros', 'stat.due':'Sin visita 30d+', 'stat.praying':'Peticiones activas',
+    'dash.title':'Panel de hoy', 'dash.collapse':'Ocultar ▴', 'dash.expand':'Mostrar ▾',
+    'w.care':'Visitas · oración', 'w.bible':'Plan de Biblia · créditos', 'w.self':'Revisión de hoy',
+    'w.cal':'Calendario de visitas', 'w.pray':'Tiempo de oración', 'w.timeRef':'Versículo de la hora',
+    'w.people':' personas', 'w.careSub':'30d+ sin visita · {n} oraciones', 'w.selfNone':'Sin registro',
+    'w.selfHint':'Anota tu ánimo de hoy', 'w.prayNone':'Toca para orar', 'w.prayTotal':'total {n}',
+    'w.calNone':'Sin planes', 'w.calHint':'Toca una fecha para planear', 'w.calStat':'Este mes: {a} · {b} planes',
+    'w.coupNear':'{n} cerca del cupón', 'w.creditGoal':'Meta 100 créditos',
+    'search.ph':'Buscar nombre, distrito, oración',
+    'filter.all':'Todos', 'filter.praying':'En oración',
+    'btn.add':'+ Añadir miembro',
+    'tool.bible':'Plan de Biblia', 'tool.self':'Revisión', 'tool.cal':'Calendario', 'tool.ccm':'CCM · Noticias',
+    'tool.groups':'Grupos', 'tool.pray':'Orar', 'tool.weather':'Clima 7 días',
+    'tab.list':'Miembros', 'tab.cal':'Calendario', 'tab.add':'Añadir', 'tab.pray':'Orar', 'tab.more':'Más',
+    'verse.ref':'Isaías 40:31',
+    'verse.text':'Pero los que esperan en el Señor tendrán nuevas fuerzas; levantarán alas como las águilas, correrán y no se cansarán, caminarán y no se fatigarán.',
+    'card.prayer':'Oración', 'card.last':'Última visita', 'card.open':'Abrir resumen de 1 min', 'card.none':'Sin registro',
+    'member.theme':'Nuestro versículo · Isaías 40:31',
+    'member.prayer':'Petición', 'member.intercede':'🙏 Intercesión', 'member.note':'Mensaje',
+    'member.s1':'① Situación actual', 'member.s2':'② Sentimientos', 'member.s3':'③ Petición concreta', 'member.s4':'④ Gratitud (opcional)',
+    'member.titlePh':'Título (ej.: Por la cirugía de mi padre)',
+    'member.bodyPh':'Escribe tu mensaje. Llega directamente a tu pastor.',
+    'member.send':'Enviar petición',
+    'member.groups':'👥 Grupos', 'member.place':'📍 Compartir lugar', 'member.clear':'Borrar chat', 'member.prayBtn':'🙏 Orar',
+    'member.amenHead':'🙏 Entrego al Señor cada oración y preocupación de hoy',
+    'member.amen':'🙏 Amén, lo dejo en el Señor',
+    'member.prayers':'Mis peticiones · ver lista',
+    'footer.lock':'🔒 Todo se guarda solo en el localStorage de este navegador. Nada se envía a un servidor ni se comparte.',
+    'footer.tip':'Se recomienda usar iniciales o un apodo'
+  },
+  fr:{
+    'app.title':'Note de Visite', 'app.sub':'1 min avant · 3 min après la visite',
+    'role.pastor':'Pasteur', 'role.member':'Membre',
+    'layout.pc':'Ordinateur', 'layout.mobile':'Mobile',
+    'chip.auth':'Vérifier l\u2019église', 'chip.blur':'Masquer l\u2019écran', 'chip.music':'Musique douce',
+    'chip.live':'Lien direct', 'chip.local':'Enregistré dans ce navigateur · 0 envoyé au serveur',
+    'hero.today':'Aujourd\u2019hui', 'hero.badge':'Marcher ensemble · objectif 100 crédits',
+    'hero.title':'Qui visiter cette semaine ?',
+    'hero.desc':'Touchez une fiche pour voir la dernière note de visite et les sujets de prière en cours.',
+    'hero.sower':'Semence semée en bonne terre · 30, 60, 100 fois de fruit par les visites',
+    'stat.all':'Membres', 'stat.due':'Sans visite 30j+', 'stat.praying':'Prières en cours',
+    'dash.title':'Tableau du jour', 'dash.collapse':'Réduire ▴', 'dash.expand':'Déployer ▾',
+    'w.care':'Visites · prière', 'w.bible':'Lecture · crédits', 'w.self':'Bilan du jour',
+    'w.cal':'Calendrier', 'w.pray':'Temps de prière', 'w.timeRef':'Verset de l\u2019heure',
+    'w.people':' personnes', 'w.careSub':'30j+ sans visite · {n} prières', 'w.selfNone':'Pas encore',
+    'w.selfHint':'Notez votre humeur du jour', 'w.prayNone':'Touchez pour prier', 'w.prayTotal':'total {n}',
+    'w.calNone':'Aucun plan', 'w.calHint':'Touchez une date', 'w.calStat':'Ce mois : {a} · {b} plans',
+    'w.coupNear':'{n} proche du coupon', 'w.creditGoal':'Objectif 100 crédits',
+    'search.ph':'Rechercher nom, quartier, prière',
+    'filter.all':'Tous', 'filter.praying':'En prière',
+    'btn.add':'+ Ajouter un membre',
+    'tool.bible':'Lecture', 'tool.self':'Bilan', 'tool.cal':'Calendrier', 'tool.ccm':'CCM · Actu',
+    'tool.groups':'Groupes', 'tool.pray':'Prier', 'tool.weather':'Météo 7 j',
+    'tab.list':'Membres', 'tab.cal':'Agenda', 'tab.add':'Ajouter', 'tab.pray':'Prier', 'tab.more':'Plus',
+    'verse.ref':'Ésaïe 40:31',
+    'verse.text':'Ceux qui se confient en l\u2019Éternel renouvellent leur force ; ils prennent leur vol comme les aigles, ils courent sans se lasser, ils marchent sans se fatiguer.',
+    'card.prayer':'Prière', 'card.last':'Dernière visite', 'card.open':'Ouvrir le résumé', 'card.none':'Aucune note',
+    'member.theme':'Notre verset · Ésaïe 40:31',
+    'member.prayer':'Demande', 'member.intercede':'🙏 Intercession', 'member.note':'Message',
+    'member.s1':'① Situation', 'member.s2':'② Émotions', 'member.s3':'③ Demande précise', 'member.s4':'④ Reconnaissance (facultatif)',
+    'member.titlePh':'Titre (ex. : Pour l\u2019opération de mon père)',
+    'member.bodyPh':'Écrivez votre message. Il parvient aussitôt au pasteur.',
+    'member.send':'Envoyer la demande',
+    'member.groups':'👥 Groupes', 'member.place':'📍 Partager un lieu', 'member.clear':'Effacer', 'member.prayBtn':'🙏 Prier',
+    'member.amenHead':'🙏 Je confie au Seigneur chaque prière et souci du jour',
+    'member.amen':'🙏 Amen, je remets tout au Seigneur',
+    'member.prayers':'Mes prières · voir la liste',
+    'footer.lock':'🔒 Tout est conservé dans le localStorage de ce navigateur. Rien n\u2019est envoyé à un serveur ni partagé.',
+    'footer.tip':'Préférez des initiales ou un pseudonyme'
+  },
+  de:{
+    'app.title':'Besuchsnotiz', 'app.sub':'1 Min. davor · 3 Min. danach',
+    'role.pastor':'Pastor', 'role.member':'Gemeinde',
+    'layout.pc':'Desktop', 'layout.mobile':'Mobil',
+    'chip.auth':'Gemeinde prüfen', 'chip.blur':'Bildschirm verbergen', 'chip.music':'Sanfte Musik',
+    'chip.live':'Live verbunden', 'chip.local':'Nur in diesem Browser gespeichert · 0 an Server',
+    'hero.today':'Heute', 'hero.badge':'Gemeinsam unterwegs · 100-Credit-Ziel',
+    'hero.title':'Wen soll ich diese Woche besuchen?',
+    'hero.desc':'Tippe auf eine Karte: letzte Besuchsnotiz und offene Gebetsanliegen auf einem Bildschirm.',
+    'hero.sower':'Saat auf gutem Boden · 30-, 60-, 100-fache Frucht durch Besuche',
+    'stat.all':'Mitglieder', 'stat.due':'Seit 30 T.+', 'stat.praying':'Offene Gebete',
+    'dash.title':'Heute', 'dash.collapse':'Einklappen ▴', 'dash.expand':'Ausklappen ▾',
+    'w.care':'Besuche · Gebet', 'w.bible':'Bibelplan · Credits', 'w.self':'Selbstcheck',
+    'w.cal':'Besuchskalender', 'w.pray':'Gebetszeit', 'w.timeRef':'Wort der Stunde',
+    'w.people':' Personen', 'w.careSub':'30T+ ohne Besuch · {n} Gebete', 'w.selfNone':'Noch kein Eintrag',
+    'w.selfHint':'Heutige Stimmung notieren', 'w.prayNone':'Tippen zum Beten', 'w.prayTotal':'gesamt {n}',
+    'w.calNone':'Keine Pläne', 'w.calHint':'Datum antippen', 'w.calStat':'Diesen Monat: {a} · {b} Pläne',
+    'w.coupNear':'{n} kurz vor Gutschein', 'w.creditGoal':'100-Credit-Ziel',
+    'search.ph':'Name, Bezirk, Gebet suchen',
+    'filter.all':'Alle', 'filter.praying':'Im Gebet',
+    'btn.add':'+ Mitglied',
+    'tool.bible':'Bibelplan', 'tool.self':'Selbstcheck', 'tool.cal':'Kalender', 'tool.ccm':'CCM · News',
+    'tool.groups':'Kleingruppen', 'tool.pray':'Beten', 'tool.weather':'7-Tage-Wetter',
+    'tab.list':'Mitglieder', 'tab.cal':'Kalender', 'tab.add':'Neu', 'tab.pray':'Gebet', 'tab.more':'Mehr',
+    'verse.ref':'Jesaja 40,31',
+    'verse.text':'Die auf den HERRN harren, kriegen neue Kraft, dass sie auffahren mit Flügeln wie Adler, dass sie laufen und nicht matt werden, dass sie wandeln und nicht müde werden.',
+    'card.prayer':'Gebet', 'card.last':'Letzter Besuch', 'card.open':'Kurzfassung öffnen', 'card.none':'Kein Eintrag',
+    'member.theme':'Unser Leitwort · Jesaja 40,31',
+    'member.prayer':'Gebetsanliegen', 'member.intercede':'🙏 Fürbitte', 'member.note':'Nachricht',
+    'member.s1':'① Situation', 'member.s2':'② Gefühle', 'member.s3':'③ Konkretes Gebet', 'member.s4':'④ Dank (optional)',
+    'member.titlePh':'Titel (z. B. Für die OP meines Vaters)',
+    'member.bodyPh':'Schreibe deine Nachricht. Sie kommt direkt beim Pastor an.',
+    'member.send':'Gebetsanliegen senden',
+    'member.groups':'👥 Gruppen', 'member.place':'📍 Ort teilen', 'member.clear':'Chat leeren', 'member.prayBtn':'🙏 Beten',
+    'member.amenHead':'🙏 Ich lege jedes Gebet und jede Sorge von heute in Gottes Hand',
+    'member.amen':'🙏 Amen, ich lege es in Gottes Hand',
+    'member.prayers':'Meine Gebete · Liste',
+    'footer.lock':'🔒 Alles wird nur im localStorage dieses Browsers gespeichert. Nichts wird gesendet oder geteilt.',
+    'footer.tip':'Besser Initialen oder Spitznamen verwenden'
+  },
+  pt:{
+    'app.title':'Nota de Visita', 'app.sub':'1 min antes · 3 min depois da visita',
+    'role.pastor':'Pastor', 'role.member':'Membro',
+    'layout.pc':'Desktop', 'layout.mobile':'Celular',
+    'chip.auth':'Verificar igreja', 'chip.blur':'Ocultar tela', 'chip.music':'Música suave',
+    'chip.live':'Ao vivo', 'chip.local':'Salvo apenas neste navegador · 0 enviado ao servidor',
+    'hero.today':'Hoje', 'hero.badge':'Caminhando juntos · meta 100 créditos',
+    'hero.title':'Quem devo visitar esta semana?',
+    'hero.desc':'Toque em um cartão para ver a última nota de visita e os pedidos de oração em uma tela.',
+    'hero.sower':'Semente em boa terra · fruto de 30, 60 e 100 vezes pelas visitas',
+    'stat.all':'Membros', 'stat.due':'Sem visita 30d+', 'stat.praying':'Pedidos ativos',
+    'dash.title':'Painel de hoje', 'dash.collapse':'Recolher ▴', 'dash.expand':'Expandir ▾',
+    'w.care':'Visitas · oração', 'w.bible':'Plano de Bíblia · créditos', 'w.self':'Revisão do dia',
+    'w.cal':'Calendário de visitas', 'w.pray':'Tempo de oração', 'w.timeRef':'Versículo da hora',
+    'w.people':' pessoas', 'w.careSub':'30d+ sem visita · {n} orações', 'w.selfNone':'Sem registro',
+    'w.selfHint':'Registre o humor de hoje', 'w.prayNone':'Toque para orar', 'w.prayTotal':'total {n}',
+    'w.calNone':'Sem planos', 'w.calHint':'Toque numa data', 'w.calStat':'Este mês: {a} · {b} planos',
+    'w.coupNear':'{n} perto do cupão', 'w.creditGoal':'Meta 100 créditos',
+    'search.ph':'Buscar nome, distrito, oração',
+    'filter.all':'Todos', 'filter.praying':'Orando',
+    'btn.add':'+ Adicionar membro',
+    'tool.bible':'Plano de Bíblia', 'tool.self':'Revisão', 'tool.cal':'Calendário', 'tool.ccm':'CCM · Notícias',
+    'tool.groups':'Grupos', 'tool.pray':'Orar', 'tool.weather':'Clima 7 dias',
+    'tab.list':'Membros', 'tab.cal':'Agenda', 'tab.add':'Adicionar', 'tab.pray':'Orar', 'tab.more':'Mais',
+    'verse.ref':'Isaías 40:31',
+    'verse.text':'Os que esperam no Senhor renovam as suas forças; sobem com asas como águias, correm e não se cansam, caminham e não se fatigam.',
+    'card.prayer':'Oração', 'card.last':'Última visita', 'card.open':'Abrir resumo', 'card.none':'Sem registro',
+    'member.theme':'Nosso versículo · Isaías 40:31',
+    'member.prayer':'Pedido', 'member.intercede':'🙏 Intercessão', 'member.note':'Mensagem',
+    'member.s1':'① Situação', 'member.s2':'② Sentimentos', 'member.s3':'③ Pedido concreto', 'member.s4':'④ Gratidão (opcional)',
+    'member.titlePh':'Título (ex.: Pela cirurgia do meu pai)',
+    'member.bodyPh':'Escreva sua mensagem. Ela chega direto ao pastor.',
+    'member.send':'Enviar pedido',
+    'member.groups':'👥 Grupos', 'member.place':'📍 Partilhar local', 'member.clear':'Limpar conversa', 'member.prayBtn':'🙏 Orar',
+    'member.amenHead':'🙏 Entrego ao Senhor cada oração e preocupação de hoje',
+    'member.amen':'🙏 Amém, entrego ao Senhor',
+    'member.prayers':'Meus pedidos · ver lista',
+    'footer.lock':'🔒 Tudo fica apenas no localStorage deste navegador. Nada é enviado nem partilhado.',
+    'footer.tip':'Prefira iniciais ou um apelido'
+  },
+  id:{
+    'app.title':'Catatan Kunjungan', 'app.sub':'1 menit sebelum · 3 menit sesudah',
+    'role.pastor':'Pendeta', 'role.member':'Jemaat',
+    'layout.pc':'Desktop', 'layout.mobile':'Seluler',
+    'chip.auth':'Verifikasi gereja', 'chip.blur':'Sembunyikan layar', 'chip.music':'Musik tenang',
+    'chip.live':'Tersambung langsung', 'chip.local':'Hanya di peramban ini · 0 terkirim ke server',
+    'hero.today':'Hari ini', 'hero.badge':'Berjalan bersama · target 100 kredit',
+    'hero.title':'Siapa yang perlu saya kunjungi pekan ini?',
+    'hero.desc':'Tekan kartu untuk melihat catatan kunjungan terakhir dan pokok doa yang berjalan.',
+    'hero.sower':'Benih di tanah yang baik · buah 30, 60, 100 kali melalui kunjungan',
+    'stat.all':'Jemaat', 'stat.due':'30 hari tanpa kunjungan', 'stat.praying':'Pokok doa aktif',
+    'dash.title':'Dasbor hari ini', 'dash.collapse':'Tutup ▴', 'dash.expand':'Buka ▾',
+    'w.care':'Kunjungan · doa', 'w.bible':'Rencana Alkitab · kredit', 'w.self':'Pemeriksaan diri',
+    'w.cal':'Kalender kunjungan', 'w.pray':'Waktu doa', 'w.timeRef':'Ayat saat ini',
+    'w.people':' orang', 'w.careSub':'30h+ tanpa kunjungan · {n} doa', 'w.selfNone':'Belum ada',
+    'w.selfHint':'Catat suasana hati hari ini', 'w.prayNone':'Tekan untuk berdoa', 'w.prayTotal':'total {n}',
+    'w.calNone':'Tidak ada jadwal', 'w.calHint':'Tekan tanggal untuk menjadwalkan', 'w.calStat':'Bulan ini: {a} · {b} jadwal',
+    'w.coupNear':'{n} hampir dapat kupon', 'w.creditGoal':'Target 100 kredit',
+    'search.ph':'Cari nama, wilayah, pokok doa',
+    'filter.all':'Semua', 'filter.praying':'Berdoa',
+    'btn.add':'+ Tambah jemaat',
+    'tool.bible':'Rencana Alkitab', 'tool.self':'Pemeriksaan', 'tool.cal':'Kalender', 'tool.ccm':'CCM · Berita',
+    'tool.groups':'Kelompok', 'tool.pray':'Berdoa', 'tool.weather':'Cuaca 7 hari',
+    'tab.list':'Jemaat', 'tab.cal':'Kalender', 'tab.add':'Tambah', 'tab.pray':'Doa', 'tab.more':'Lainnya',
+    'verse.ref':'Yesaya 40:31',
+    'verse.text':'Orang-orang yang menanti-nantikan TUHAN mendapat kekuatan baru: mereka seumpama rajawali yang naik terbang, mereka berlari dan tidak menjadi lesu, mereka berjalan dan tidak menjadi lelah.',
+    'card.prayer':'Pokok doa', 'card.last':'Kunjungan terakhir', 'card.open':'Buka ringkasan', 'card.none':'Belum ada',
+    'member.theme':'Ayat tema kami · Yesaya 40:31',
+    'member.prayer':'Permohonan doa', 'member.intercede':'🙏 Syafaat', 'member.note':'Pesan',
+    'member.s1':'① Keadaan sekarang', 'member.s2':'② Perasaan', 'member.s3':'③ Permohonan', 'member.s4':'④ Syukur (opsional)',
+    'member.titlePh':'Judul (mis. Untuk operasi ayah)',
+    'member.bodyPh':'Tulis pesan Anda. Langsung sampai ke pendeta.',
+    'member.send':'Kirim permohonan',
+    'member.groups':'👥 Kelompok', 'member.place':'📍 Bagikan lokasi', 'member.clear':'Hapus obrolan', 'member.prayBtn':'🙏 Berdoa',
+    'member.amenHead':'🙏 Saya menyerahkan setiap doa dan kekhawatiran hari ini kepada Tuhan',
+    'member.amen':'🙏 Amin, saya serahkan kepada Tuhan',
+    'member.prayers':'Pokok doa saya · lihat daftar',
+    'footer.lock':'🔒 Semua catatan hanya tersimpan di localStorage peramban ini. Tidak dikirim ke server atau dibagikan.',
+    'footer.tip':'Sebaiknya gunakan inisial atau nama panggilan'
+  }
+};
+var LANG = 'ko';
+/* 추가 표기 — 카드 배지 · 카운트 · 크레딧 */
+var I18N_EXTRA = {
+  ko:{'badge.none':'심방 기록 없음','badge.days':'{n}일 미심방','badge.soon':'{n}일 전','badge.ok':'{n}일 전 심방',
+      'count.open':'진행중','count.ans':'응답','credit.label':'도전 크레딧','credit.done':'달성'},
+  en:{'badge.none':'No visit yet','badge.days':'{n}d no visit','badge.soon':'{n}d ago','badge.ok':'Visited {n}d ago',
+      'count.open':'Open','count.ans':'Answered','credit.label':'Credits','credit.done':'Done'},
+  ja:{'badge.none':'訪問記録なし','badge.days':'{n}日未訪問','badge.soon':'{n}日前','badge.ok':'{n}日前に訪問',
+      'count.open':'進行中','count.ans':'応答','credit.label':'クレジット','credit.done':'達成'},
+  zh:{'badge.none':'暂无探访','badge.days':'{n}天未探访','badge.soon':'{n}天前','badge.ok':'{n}天前探访',
+      'count.open':'进行中','count.ans':'回应','credit.label':'积分','credit.done':'达成'},
+  es:{'badge.none':'Sin visita','badge.days':'{n}d sin visita','badge.soon':'Hace {n}d','badge.ok':'Visitado hace {n}d',
+      'count.open':'Activas','count.ans':'Respondidas','credit.label':'Créditos','credit.done':'Logrado'},
+  fr:{'badge.none':'Aucune visite','badge.days':'{n}j sans visite','badge.soon':'Il y a {n}j','badge.ok':'Visité il y a {n}j',
+      'count.open':'En cours','count.ans':'Répondues','credit.label':'Crédits','credit.done':'Atteint'},
+  de:{'badge.none':'Kein Besuch','badge.days':'{n}T ohne Besuch','badge.soon':'vor {n}T','badge.ok':'Besucht vor {n}T',
+      'count.open':'Offen','count.ans':'Erhört','credit.label':'Credits','credit.done':'Erreicht'},
+  pt:{'badge.none':'Sem visita','badge.days':'{n}d sem visita','badge.soon':'Há {n}d','badge.ok':'Visitado há {n}d',
+      'count.open':'Ativos','count.ans':'Respondidos','credit.label':'Créditos','credit.done':'Concluído'},
+  id:{'badge.none':'Belum dikunjungi','badge.days':'{n}h tanpa kunjungan','badge.soon':'{n}h lalu','badge.ok':'Dikunjungi {n}h lalu',
+      'count.open':'Aktif','count.ans':'Terjawab','credit.label':'Kredit','credit.done':'Tercapai'}
+};
+function loadLang(){
+  var v = '';
+  try{ v = localStorage.getItem(LANG_KEY) || ''; }catch(e){}
+  return LANG_CODES.indexOf(v) === -1 ? 'ko' : v;
+}
+function curLang(){ return LANG_CODES.indexOf(LANG) === -1 ? 'ko' : LANG; }
+function T(k){
+  var d = I18N[curLang()] || I18N.ko;
+  if(d && d[k] != null) return d[k];
+  return I18N.ko[k] != null ? I18N.ko[k] : k;
+}
+function localeCode(){
+  return {ko:'ko-KR', en:'en-US', ja:'ja-JP', zh:'zh-CN', es:'es-ES', fr:'fr-FR', de:'de-DE', pt:'pt-PT', id:'id-ID'}[curLang()] || 'ko-KR';
+}
+/* 구조화 기도제목의 [상황][마음][간구][감사] 라벨 */
+var PRAY_TAGS = {
+  ko:['[상황] ','[마음] ','[간구] ','[감사] '], en:['[Situation] ','[Feelings] ','[Request] ','[Thanks] '],
+  ja:['[状況] ','[心] ','[願い] ','[感謝] '], zh:['[情况] ','[心情] ','[祈求] ','[感恩] '],
+  es:['[Situación] ','[Sentir] ','[Petición] ','[Gratitud] '], fr:['[Situation] ','[Émotion] ','[Demande] ','[Merci] '],
+  de:['[Lage] ','[Gefühl] ','[Anliegen] ','[Dank] '], pt:['[Situação] ','[Sentir] ','[Pedido] ','[Gratidão] '],
+  id:['[Keadaan] ','[Perasaan] ','[Permohonan] ','[Syukur] ']
+};
+function prayTag(i){
+  var arr = PRAY_TAGS[curLang()] || PRAY_TAGS.ko;
+  return arr[i] || PRAY_TAGS.ko[i];
+}
+function tf(k, map){
+  var s = T(k);
+  if(map) Object.keys(map).forEach(function(x){ s = s.split('{' + x + '}').join(String(map[x])); });
+  return s;
+}
+function TE(k, map){
+  var d = I18N_EXTRA[curLang()] || {};
+  var s = (d[k] != null) ? d[k] : ((I18N_EXTRA.ko[k] != null) ? I18N_EXTRA.ko[k] : k);
+  if(map) Object.keys(map).forEach(function(x){ s = s.split('{' + x + '}').join(String(map[x])); });
+  return s;
+}
+function applyLangStatic(){
+  document.documentElement.lang = curLang();
+  document.documentElement.setAttribute('data-lang', curLang());
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function(el){
+    var v = T(el.getAttribute('data-i18n'));
+    if(el.textContent !== v) el.textContent = v;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function(el){
+    el.setAttribute('placeholder', T(el.getAttribute('data-i18n-ph')));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-title]'), function(el){
+    el.setAttribute('title', T(el.getAttribute('data-i18n-title')));
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function(el){
+    el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria')));
+  });
+  var pick = document.getElementById('langPick');
+  if(pick) pick.value = curLang();
+}
+function setLang(l, persist){
+  LANG = LANG_CODES.indexOf(l) === -1 ? 'ko' : l;
+  if(persist){ try{ localStorage.setItem(LANG_KEY, LANG); }catch(e){} }
+  applyLangStatic();
+  try{ var tv = document.getElementById('tvStrip'); if(tv) tv.setAttribute('data-t', ''); }catch(e){}
+  try{ var tc = document.getElementById('todayChip'); if(tc) tc.setAttribute('data-day', ''); }catch(e){}
+  try{ render(); }catch(e){}
+  try{ if(isMemberMode()) renderMember(); }catch(e){}
+  try{
+    var dw = document.getElementById('dashWrap'), dt = document.getElementById('dashToggle');
+    if(dw && dt) dt.textContent = dw.classList.contains('collapsed') ? T('dash.expand') : T('dash.collapse');
+  }catch(e){}
 }
 
 /* =========================================================
@@ -2882,7 +3896,7 @@ function hashOf(str){
 }
 
 var PASTOR_LOOK = {
-  kind:'pastor', skin:'#F0C7A3', hair:'#DCE3E6', hairStyle:'pastor',
+  kind:'pastor', gender:'M', female:false, skin:'#F0C7A3', hair:'#DCE3E6', hairStyle:'pastor',
   cloth:'#2C5F5A', cloth2:'#204A46', lower:'#243430', accent:'#B9853A', glasses:true
 };
 var LOOK_POOL = [
@@ -2943,6 +3957,19 @@ function mbtiAccessorySvg(t){
 function syncPastorMbti(){
   PASTOR_LOOK.mbti = mbtiValid(DB.pastorMbti) ? DB.pastorMbti : 'ENFJ';
 }
+/* v15 — 목사님 성별에 따라 캐릭터(머리·옷)를 바꾼다 */
+function genderOf(obj){
+  var g = String((obj && obj.gender) || '').toUpperCase();
+  return (g === 'M' || g === 'F') ? g : '';
+}
+function genderLabel(g){ return g === 'M' ? '남성' : (g === 'F' ? '여성' : '미지정'); }
+function syncPastorLook(){
+  var g = genderOf({ gender: DB.pastorGender }) || 'M';
+  PASTOR_LOOK.gender = g;
+  PASTOR_LOOK.female = (g === 'F');
+  PASTOR_LOOK.hairStyle = PASTOR_LOOK.female ? 'pastorF' : 'pastor';
+  PASTOR_LOOK.hair = PASTOR_LOOK.female ? '#D6DDE2' : '#DCE3E6';
+}
 function openMbtiModal(){
   var modal = document.getElementById('modal');
   if(!modal) return;
@@ -2950,6 +3977,7 @@ function openMbtiModal(){
     '<h3>🎭 MBTI 16유형 캐릭터</h3>' +
     '<p class="sub">목사님과 성도마다 유형을 고르면 카드·말풍선·소그룹방의 캐릭터와 심방 가이드 팁이 유형에 맞춰 바뀝니다.</p>' +
     '<div class="field" style="margin-top:10px"><label>목사님 MBTI</label><select id="pmbtiSel">' + mbtiOptionsHtml(mbtiValid(DB.pastorMbti) ? DB.pastorMbti : 'ENFJ') + '</select></div>' +
+    '<div class="field" style="margin-top:10px"><label>👨‍👩 목사님 성별 — 캐릭터에 반영</label>' + genderPickHtml(genderOf({gender:DB.pastorGender}) || 'M', 'pGender') + '</div>' +
     '<div class="gd-mbti" style="margin-top:12px">' +
       MBTI_TYPES.map(function(t){ return '<button type="button" class="mbti-tile" data-pmbti="' + t + '"><b>' + t + '</b><span>' + esc(MBTI_TIPS[t.charAt(0)].split(' — ')[0]) + '</span></button>'; }).join('') +
     '</div>' +
@@ -2969,6 +3997,13 @@ function openMbtiModal(){
   }
   var sel = document.getElementById('pmbtiSel');
   if(sel) sel.onchange = function(){ apply(sel.value); };
+  bindGenderPick('pGender', genderOf({gender:DB.pastorGender}) || 'M', function(v){
+    DB.pastorGender = v;
+    save(); syncPastorLook(); paintHero(); render();
+    if(openId) renderDrawer();
+    if(isMemberMode()) renderMember();
+    toast('목사님 성별을 ' + genderLabel(v) + '으로 저장했습니다.');
+  });
   Array.prototype.forEach.call(modal.querySelectorAll('[data-pmbti]'), function(b){
     b.onclick = function(){ apply(b.getAttribute('data-pmbti')); };
   });
@@ -2991,19 +4026,34 @@ function memberLook(m){
   var hs = hashOf(m.id || m.name || 'member');
   var h = m.honorific || '성도';
   var flags = m.flags || [];
+  var g = genderOf(m);
   var p = LOOK_POOL[hs % LOOK_POOL.length];
   var look = {
     kind:'member', skin: SKIN_POOL[hs % SKIN_POOL.length],
     hair:'#2E2A28', hairStyle:'short', cloth:p.cloth, cloth2:shade(p.cloth, -0.16),
-    lower:p.lower, accent:p.accent, glasses:false, bag:false, hood:false, cardigan:false
+    lower:p.lower, accent:p.accent, glasses:false, bag:false, hood:false, cardigan:false,
+    gender:g, female:(g === 'F')
   };
-  if(h === '청년' || flags.indexOf('청년') !== -1){
-    look.hairStyle = 'fringe'; look.hood = true; look.lower = '#38485C';
-  } else if(h === '권사' || h === '장로' || h === '원로'){
-    look.hairStyle = 'bun'; look.hair = '#CBD2D5'; look.glasses = true; look.bag = true; look.cardigan = true;
+  /* 호칭에 따른 소품 (성별과 무관) */
+  var senior = (h === '권사' || h === '장로' || h === '원로');
+  if(senior){ look.glasses = true; look.bag = true; look.cardigan = true; }
+  else if(h === '집사'){ look.bag = true; look.cardigan = true; }
+  else if(h === '청년' || flags.indexOf('청년') !== -1){ look.hood = true; look.lower = '#38485C'; }
+  /* 머리 모양 — 성별을 정했으면 그에 맞게, 아니면 예전처럼 호칭·해시로 */
+  if(g === 'F'){
+    look.hairStyle = (hs % 3 === 0) ? 'bun' : ((hs % 3 === 1) ? 'bob' : 'perm');
+    look.hair = senior ? '#CBD2D5' : (hs % 4 === 0 ? '#5C4636' : '#3A2E28');
+    look.cardigan = true;
+  } else if(g === 'M'){
+    look.hairStyle = (hs % 3 === 0) ? 'fringe' : ((hs % 3 === 1) ? 'perm' : 'short');
+    look.hair = senior ? '#CBD2D5' : '#2E2A28';
+  } else if(senior){
+    look.hairStyle = 'bun'; look.hair = '#CBD2D5';
     look.cloth = hexMix(p.cloth, '#8A7F72', .5); look.lower = hexMix(p.lower, '#6B6258', .55);
   } else if(h === '집사'){
-    look.hairStyle = 'bob'; look.hair = '#3A302B'; look.bag = true; look.cardigan = true;
+    look.hairStyle = 'bob'; look.hair = '#3A302B';
+  } else if(h === '청년' || flags.indexOf('청년') !== -1){
+    look.hairStyle = 'fringe';
   } else {
     look.hairStyle = hs % 2 ? 'perm' : 'short';
     look.hair = hs % 2 ? '#4A3C34' : '#2E2A28';
@@ -3021,12 +4071,17 @@ function memberLook(m){
 function headArt(look){
   var hair = look.hair, skin = look.skin, skin2 = shade(skin, -0.1);
   var s = '';
+  var female = !!look.female;
+  /* 여성 — 얼굴 뒤로 내려오는 긴 머리(실루엣 차이를 분명히) */
+  if(female && look.hairStyle !== 'bun'){
+    s += '<path d="M17.6 27 C16.2 14.2 23.6 9.2 32 9.2 C40.4 9.2 47.8 14.2 46.4 27 L47.2 41.4 C47.2 44.2 43.8 45.2 42 42.8 C42.8 34 42.6 27 42.4 23.4 C38.4 20.4 25.6 20.4 21.6 23.4 C21.4 27 21.2 34 22 42.8 C20.2 45.2 16.8 44.2 16.8 41.4 Z" fill="' + hair + '"/>';
+  }
   s += '<circle cx="19.6" cy="27" r="3.1" fill="' + skin2 + '"/><circle cx="44.4" cy="27" r="3.1" fill="' + skin2 + '"/>';
   s += '<circle cx="32" cy="26" r="12.2" fill="' + skin + '"/>';
   if(look.hairStyle === 'bun'){
     s += '<circle cx="32" cy="10.2" r="5.2" fill="' + hair + '"/>';
     s += '<path d="M19.4 27 C18.4 15.6 24 12 32 12 C40 12 45.6 15.6 44.6 27 C43.4 20.6 38.6 18 32 18 C25.4 18 20.6 20.6 19.4 27 Z" fill="' + hair + '"/>';
-  } else if(look.hairStyle === 'bob'){
+  } else if(look.hairStyle === 'bob' || look.hairStyle === 'pastorF'){
     s += '<path d="M18.4 34 C16 18.6 23.4 11.2 32 11.2 C40.6 11.2 48 18.6 45.6 34 C44.2 24.6 39.4 20.2 32 20.2 C24.6 20.2 19.8 24.6 18.4 34 Z" fill="' + hair + '"/>';
   } else if(look.hairStyle === 'fringe'){
     s += '<path d="M18.8 27 C18.4 14.8 24.8 10.6 32 10.6 C39.2 10.6 45.6 14.8 45.2 27 C43.6 20.6 39.6 17.2 33.6 17.4 C29.4 17.6 26.4 20.2 24.8 23.8 C22.6 21.4 20.4 22.6 18.8 27 Z" fill="' + hair + '"/>';
@@ -3040,6 +4095,9 @@ function headArt(look){
   s += '<circle cx="27.2" cy="27.2" r="1.55" fill="#33403E"/><circle cx="36.8" cy="27.2" r="1.55" fill="#33403E"/>';
   s += '<path d="M28.6 31.4 q3.4 2.8 6.8 0" stroke="#9A5F42" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
   s += '<circle cx="23.4" cy="30.4" r="2" fill="#E79C86" opacity=".38"/><circle cx="40.6" cy="30.4" r="2" fill="#E79C86" opacity=".38"/>';
+  if(female){
+    s += '<path d="M24.6 24.9 l-1.9 -1.2 M39.4 24.9 l1.9 -1.2" stroke="' + shade(hair, -0.05) + '" stroke-width="1.05" fill="none" stroke-linecap="round" opacity=".9"/>';
+  }
   if(look.glasses){
     s += '<g fill="none" stroke="#8A611F" stroke-width="1.15" opacity=".95"><circle cx="27.2" cy="27.2" r="3.5"/><circle cx="36.8" cy="27.2" r="3.5"/><path d="M30.7 27.2 h2.6"/><path d="M23.7 27.2 l-3.3 -0.8"/><path d="M40.3 27.2 l3.3 -0.8"/></g>';
   }
@@ -3067,10 +4125,16 @@ function bodyArt(look){
       '<rect x="48.4" y="17.2" width="3.6" height="16" rx="1.4" fill="' + accent + '"/>' +
       '<path d="M56.4 22.2 h3.6 M58.2 20.4 v3.6" stroke="#F7E7C6" stroke-width="1.2" stroke-linecap="round"/></g>';
   } else {
-    s += '<rect x="24.2" y="72" width="7.6" height="31" rx="3.6" fill="' + lower + '"/>';
-    s += '<rect x="32.2" y="72" width="7.6" height="31" rx="3.6" fill="' + lower + '"/>';
-    s += '<rect x="21.6" y="99" width="11.4" height="7" rx="3.2" fill="#2A3230"/>';
-    s += '<rect x="31.4" y="99" width="11.4" height="7" rx="3.2" fill="#2A3230"/>';
+    if(look.female){
+      s += '<path d="M23 72 h18 l7.8 30.2 H15.2 Z" fill="' + lower + '"/>';
+      s += '<rect x="21.2" y="99.4" width="9.2" height="6.8" rx="3" fill="#2A3230"/>';
+      s += '<rect x="33.6" y="99.4" width="9.2" height="6.8" rx="3" fill="#2A3230"/>';
+    } else {
+      s += '<rect x="24.2" y="72" width="7.6" height="31" rx="3.6" fill="' + lower + '"/>';
+      s += '<rect x="32.2" y="72" width="7.6" height="31" rx="3.6" fill="' + lower + '"/>';
+      s += '<rect x="21.6" y="99" width="11.4" height="7" rx="3.2" fill="#2A3230"/>';
+      s += '<rect x="31.4" y="99" width="11.4" height="7" rx="3.2" fill="#2A3230"/>';
+    }
     s += '<path d="M17.6 47.6 Q32 41.6 46.4 47.6 L48 77 Q32 83 16 77 Z" fill="' + cloth + '"/>';
     if(look.cardigan){
       s += '<path d="M27.4 47.4 L26.2 77 h4.4 L31.6 47.4 Z" fill="' + cloth2 + '" opacity=".55"/>' +
@@ -3100,13 +4164,21 @@ function figureMarkup(look){
 }
 function bustInner(look){
   var cloth = look.cloth, cloth2 = look.cloth2 || shade(cloth, -0.16), accent = look.accent || '#B9853A';
-  var s = '<path d="M2 64 C2 52.6 15 46.6 32 46.6 C49 46.6 62 52.6 62 64 Z" fill="' + cloth + '"/>';
+  var female = !!look.female;
+  var s = female
+    ? '<path d="M4.6 64 C4.6 53.4 16.8 47.2 32 47.2 C47.2 47.2 59.4 53.4 59.4 64 Z" fill="' + cloth + '"/>'
+    : '<path d="M1.6 64 C1.6 52.4 14.8 46.4 32 46.4 C49.2 46.4 62.4 52.4 62.4 64 Z" fill="' + cloth + '"/>';
   if(look.kind === 'pastor'){
     s += '<path d="M26.4 46.8 h11.2 v5.8 h-11.2 z" fill="#FFFDF7"/>';
     s += '<path d="M27 52 L24.6 64 h4.2 L30.2 52 Z" fill="' + accent + '"/>' +
       '<path d="M37 52 L39.4 64 h-4.2 L33.8 52 Z" fill="' + accent + '" opacity=".9"/>';
+  } else if(female){
+    s += '<path d="M26.4 47 q5.6 6 11.2 0 l-2 5.6 q-3.6 2.8 -7.2 0 Z" fill="' + cloth2 + '"/>';
+    s += '<circle cx="32" cy="55.4" r="1.7" fill="' + accent + '"/>';
+    if(look.bag) s += '<circle cx="51" cy="57" r="3.6" fill="' + accent + '" opacity=".9"/>';
   } else {
     s += '<path d="M27 47 q5 5 10 0 l-1.5 5.2 q-3.5 3 -7 0 Z" fill="' + cloth2 + '"/>';
+    s += '<path d="M27.4 47.2 l-1.6 6.4 M36.6 47.2 l1.6 6.4" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>';
     if(look.bag) s += '<circle cx="51" cy="57" r="3.6" fill="' + accent + '" opacity=".9"/>';
   }
   s += '<rect x="28.4" y="33" width="7.2" height="14" rx="3.2" fill="' + shade(look.skin, -0.1) + '"/>';
@@ -3129,6 +4201,105 @@ function faceMedal(look, cx, cy, r){
   return '<g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" opacity=".96"/>' +
     '<circle cx="' + cx + '" cy="' + cy + '" r="' + inner + '" fill="' + hexMix(look.cloth, '#FFFFFF', .86) + '"/>' +
     headAt(look, cx, cy + 0.4, inner / 13) + '</g>';
+}
+
+/* =========================================================
+   v15 — 성도 사진 · 성별 캐릭터 · 특징 메모
+   - 성별: 카드·드로어·소그룹·성도 화면의 내장 SVG 캐릭터에 반영
+   - 사진: 브라우저 canvas로 160×160 JPEG(0.75) 압축 · localStorage 보관
+   - 특징: 외모·취향·건강 배려사항을 카드와 1분 요약 상단에 고정 표시
+   ========================================================= */
+var PHOTO_PX = 160, PHOTO_Q = 0.75;
+function memberPhoto(m){
+  var s = (m && m.photoDataUrl) || '';
+  return /^data:image\//.test(s) ? s : '';
+}
+function avatarInner(m){
+  var ph = memberPhoto(m);
+  return ph ? '<img class="av-photo" src="' + ph + '" alt="" loading="lazy">' : bustSvg(memberLook(m));
+}
+function avatarBoxHtml(m, extraCls){
+  return '<div class="avatar char' + (memberPhoto(m) ? ' has-photo' : '') + (extraCls ? ' ' + extraCls : '') + '">' + avatarInner(m) + '</div>';
+}
+function traitsOf(m){ return String((m && m.traits) || '').trim(); }
+function traitLineHtml(m){
+  var t = traitsOf(m);
+  if(!t) return '';
+  return '<div class="trait-line" title="성도 특징·배려 메모"><span class="tl-ic" aria-hidden="true">💡</span><span class="tl-tx">' + esc(t) + '</span></div>';
+}
+function compressPhoto(file, cb){
+  if(!file || !/^image\//.test(file.type || '')){ cb(''); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var cv = document.createElement('canvas');
+        cv.width = PHOTO_PX; cv.height = PHOTO_PX;
+        var ctx = cv.getContext('2d');
+        var side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height) || 1;
+        var sx = ((img.naturalWidth || img.width) - side) / 2, sy = ((img.naturalHeight || img.height) - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, PHOTO_PX, PHOTO_PX);
+        cb(cv.toDataURL('image/jpeg', PHOTO_Q));
+      }catch(e){ cb(''); }
+    };
+    img.onerror = function(){ cb(''); };
+    img.src = reader.result;
+  };
+  reader.onerror = function(){ cb(''); };
+  reader.readAsDataURL(file);
+}
+function photoPickerHtml(m, idp){
+  var ph = memberPhoto(m);
+  return '<div class="photo-edit">' +
+    '<div class="pe-prev' + (ph ? ' has-photo' : '') + '" id="' + idp + 'Prev">' +
+      (ph ? '<img src="' + ph + '" alt="">' : '<span aria-hidden="true">📷</span>') +
+    '</div>' +
+    '<div class="pe-act">' +
+      '<div class="pe-btns">' +
+        '<button class="btn small" type="button" id="' + idp + 'Pick">사진 올리기</button>' +
+        '<button class="btn small ghost" type="button" id="' + idp + 'Del"' + (ph ? '' : ' hidden') + '>사진 삭제</button>' +
+      '</div>' +
+      '<div class="pe-hint">160×160으로 자동 압축 · 이 브라우저에만 저장</div>' +
+    '</div>' +
+    '<input type="file" id="' + idp + 'File" accept="image/*" hidden>' +
+  '</div>';
+}
+function bindPhotoPicker(idp, onPhoto){
+  var pick = document.getElementById(idp + 'Pick');
+  var input = document.getElementById(idp + 'File');
+  var del = document.getElementById(idp + 'Del');
+  if(!pick || !input) return;
+  pick.onclick = function(){ input.value = ''; input.click(); };
+  input.onchange = function(){
+    var f = input.files && input.files[0];
+    if(!f) return;
+    pick.disabled = true; pick.textContent = '압축 중…';
+    compressPhoto(f, function(url){
+      pick.disabled = false; pick.textContent = '사진 올리기';
+      if(!url){ toast('사진을 읽지 못했습니다. 다른 파일로 해 보세요.'); return; }
+      onPhoto(url);
+    });
+  };
+  if(del) del.onclick = function(){ onPhoto(''); };
+}
+function genderPickHtml(cur, idp){
+  return '<div class="seg gender-seg" id="' + idp + '" role="group" aria-label="성별 선택">' +
+    '<button type="button" data-gender="M"' + (cur === 'M' ? ' class="on"' : '') + '><span aria-hidden="true">👨</span> 남성</button>' +
+    '<button type="button" data-gender="F"' + (cur === 'F' ? ' class="on"' : '') + '><span aria-hidden="true">👩</span> 여성</button>' +
+  '</div>';
+}
+function bindGenderPick(idp, cur, onChange){
+  var box = document.getElementById(idp);
+  if(!box) return cur;
+  Array.prototype.forEach.call(box.querySelectorAll('[data-gender]'), function(b){
+    b.onclick = function(){
+      var v = b.getAttribute('data-gender');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-gender]'), function(x){ x.classList.toggle('on', x === b); });
+      onChange(v);
+    };
+  });
+  return cur;
 }
 
 /* 하단 일러스트 배너 — 목사님과 성도가 함께 걷는 길 */
@@ -3194,15 +4365,16 @@ function paintHero(){
   if(!el) return;
   var m = DB.members.filter(function(x){ return (x.flags || []).indexOf('청년') !== -1; })[0] || DB.members[0];
   if(!m) m = {id:'none', name:'성도', honorific:'성도'};
-  var key = (m.id || '') + '|' + (m.honorific || '') + '|' + ((m.flags || []).join(','));
+  var key = (m.id || '') + '|' + (m.honorific || '') + '|' + ((m.flags || []).join(',')) + '|' + curLang();
   if(key === __heroKey && el.getAttribute('data-painted') === '1') return;
   __heroKey = key;
   el.setAttribute('data-painted', '1');
   el.innerHTML = '<svg class="hb-scene" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
     heroSceneSvg(m) + '</svg>' +
     snowHtml() +
-    '<span class="hero-badge"><span class="dot"></span>함께 걷는 심방 · 100 크레딧 도전</span>' +
-    '<div class="hero-verse"><b>이사야 40:31</b><span>“오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리가 날개치며 올라감 같을 것이요 달음박질하여도 곤비하지 아니하겠고 걸어가도 피곤하지 아니하리로다”</span></div>';
+    '<span class="hero-badge"><span class="dot"></span>' + esc(T('hero.badge')) + '</span>';
+  var vEl = document.getElementById('heroVerseOut');
+  if(vEl) vEl.innerHTML = '<b>' + esc(T('verse.ref')) + '</b><span>“' + esc(T('verse.text')) + '”</span>';
 }
 
 /* =========================================================
@@ -3254,10 +4426,10 @@ function creditRingSvg(cr){
 function creditMiniHtml(m){
   var cr = creditsOf(m), full = cr >= CREDIT_GOAL;
   return '<div class="credit-mini' + (full ? ' full' : '') + '">' +
-    '<span class="lbl">도전 크레딧</span>' +
+    '<span class="lbl">' + esc(TE('credit.label')) + '</span>' +
     '<span class="track"><i style="width:' + creditPct(cr) + '%"></i></span>' +
     '<b>' + cr + '</b><span class="goal">/100</span>' +
-    (full ? '<span class="done">달성</span>' : '') + '</div>';
+    (full ? '<span class="done">' + esc(TE('credit.done')) + '</span>' : '') + '</div>';
 }
 function creditPanelHtml(m){
   var cr = creditsOf(m), ready = cr >= CREDIT_GOAL;
@@ -4253,9 +5425,11 @@ function sampleData(){
     version: 1,
     sender: '담임 목사',
     pastorMbti: 'ENFJ',
+    pastorGender: 'M',
     members: [
       {
-        id:'m1', mbti:'ISFJ', name:'김○○', honorific:'성도', district:'1구역', flags:['상중'],
+        id:'m1', mbti:'ISFJ', name:'김○○', honorific:'성도', district:'1구역', flags:['상중'], gender:'F',
+        traits:'보청기 사용 · 따뜻한 보리차를 좋아하심 · 남편과의 추억 이야기를 먼저 꺼내심 · 저녁에는 혼자 계심',
         credits:50, coupons:[], creditLog:[
           {id:'c1a', at:'2026-10-26T15:20:00', amount:30, reason:'심방 기록'},
           {id:'c1b', at:'2026-12-02T09:10:00', amount:20, reason:'기도 응답'}
@@ -4271,7 +5445,8 @@ function sampleData(){
         ]
       },
       {
-        id:'m2', mbti:'ENFP', name:'박○○', honorific:'집사', district:'2구역', flags:['새가족'],
+        id:'m2', mbti:'ENFP', name:'박○○', honorific:'집사', district:'2구역', flags:['새가족'], gender:'M',
+        traits:'두 아이 아빠 · 이직 준비 중 · 말수가 적어 질문으로 대화를 여는 편 · 커피보다 차',
         credits:40, coupons:[], creditLog:[
           {id:'c2a', at:'2026-11-28T18:40:00', amount:30, reason:'심방 기록'},
           {id:'c2b', at:'2026-12-09T19:32:00', amount:10, reason:'성도 쪽지'}
@@ -4286,7 +5461,8 @@ function sampleData(){
         ]
       },
       {
-        id:'m3', mbti:'ISTJ', name:'이○○', honorific:'권사', district:'3구역', flags:['입원 중'],
+        id:'m3', mbti:'ISTJ', name:'이○○', honorific:'권사', district:'3구역', flags:['입원 중'], gender:'F',
+        traits:'무릎 수술 후 재활 중 · 보청기 사용 · 꽃보다 과일을 좋아하심 · 병실 812호',
         credits:20, coupons:[], creditLog:[
           {id:'c3a', at:'2026-11-30T10:05:00', amount:20, reason:'기도 응답'}
         ],
@@ -4300,7 +5476,8 @@ function sampleData(){
         ]
       },
       {
-        id:'m4', mbti:'INFP', name:'정○○', honorific:'청년', district:'청년부', flags:[],
+        id:'m4', mbti:'INFP', name:'정○○', honorific:'청년', district:'청년부', flags:[], gender:'M',
+        traits:'졸업반 · 카페 라떼 · 운동을 좋아함 · 진로 이야기를 먼저 꺼내 주면 마음이 편해짐',
         credits:90, coupons:[], creditLog:[
           {id:'c4a', at:'2026-12-02T17:30:00', amount:30, reason:'심방 기록'},
           {id:'c4b', at:'2026-12-01T11:00:00', amount:20, reason:'기도 응답'},
@@ -4319,7 +5496,8 @@ function sampleData(){
         ]
       },
       {
-        id:'m5', mbti:'ESFJ', name:'최○○', honorific:'성도', district:'2구역', flags:['건강 유의'],
+        id:'m5', mbti:'ESFJ', name:'최○○', honorific:'성도', district:'2구역', flags:['건강 유의'], gender:'F',
+        traits:'손주 이야기를 좋아하심 · 잠이 얕아 오전이 편함 · 짜지 않은 음식 · 부부 대화를 회복하는 중',
         credits:50, coupons:[], creditLog:[
           {id:'c5a', at:'2026-10-08T16:00:00', amount:30, reason:'심방 기록'},
           {id:'c5b', at:'2026-10-30T09:30:00', amount:20, reason:'기도 응답'}
@@ -4361,6 +5539,7 @@ function sampleData(){
 /* ---------- storage ---------- */
 var DB = load();
 try{ syncPastorMbti(); }catch(e){}
+try{ syncPastorLook(); }catch(e){}
 function migrateCredits(d){
   var need = false;
   (d.members || []).forEach(function(m){ if(typeof m.credits !== 'number') need = true; });
@@ -4506,10 +5685,10 @@ function dueDays(m){ var v = lastVisit(m); return v ? daysSince(v.date) : null; 
 
 function cardBadge(m){
   var d = dueDays(m);
-  if(d === null) return '<span class="badge due">심방 기록 없음</span>';
-  if(d >= 30) return '<span class="badge due">'+d+'일 미심방</span>';
-  if(d >= 21) return '<span class="badge soon">'+d+'일 전</span>';
-  return '<span class="badge ok">'+d+'일 전 심방</span>';
+  if(d === null) return '<span class="badge due">' + esc(TE('badge.none')) + '</span>';
+  if(d >= 30) return '<span class="badge due">' + esc(TE('badge.days', {n:d})) + '</span>';
+  if(d >= 21) return '<span class="badge soon">' + esc(TE('badge.soon', {n:d})) + '</span>';
+  return '<span class="badge ok">' + esc(TE('badge.ok', {n:d})) + '</span>';
 }
 
 /* =========================================================
@@ -4582,7 +5761,7 @@ function render(){
   if(query){
     var q = query.trim().toLowerCase();
     list = list.filter(function(m){
-      var hay = [m.name, m.honorific, m.district, (m.flags||[]).join(' ')]
+      var hay = [m.name, m.honorific, m.district, (m.flags||[]).join(' '), m.traits || '']
         .concat((m.prayers||[]).map(function(p){ return p.text; }))
         .concat((m.visits||[]).map(function(v){ return v.memo; }))
         .join(' ').toLowerCase();
@@ -4610,17 +5789,18 @@ function render(){
     return '' +
       '<article class="card'+(d !== null && d >= 30 ? ' due' : '')+'" data-id="'+m.id+'" tabindex="0" role="button" aria-label="'+esc(name)+' 상세 열기">' +
         '<div class="card-top">' +
-          '<div class="avatar char'+(d !== null && d >= 30 ? ' warm' : '')+'" data-who="'+esc(name)+'">'+bustSvg(memberLook(m))+'</div>' +
-          '<div class="who"><h3>'+esc(name)+' '+mbtiChip(mbtiOf(m))+'</h3><div class="meta">'+esc(m.district)+' · 최근 심방 '+fmtDate(v?v.date:'')+'</div></div>' +
+          avatarBoxHtml(m, (d !== null && d >= 30 ? 'warm' : '')) +
+          '<div class="who"><h3>'+esc(name)+' '+mbtiChip(mbtiOf(m))+'</h3><div class="meta">'+esc(m.district)+' · '+esc(T('card.last'))+' '+fmtDate(v?v.date:'')+'</div></div>' +
           cardBadge(m) +
         '</div>' +
+        traitLineHtml(m) +
         ((m.flags&&m.flags.length) ? '<div class="tags">'+m.flags.map(function(f){ return '<span class="tag care">'+esc(f)+'</span>'; }).join('')+'</div>' : '') +
-        '<div class="card-line"><span class="lbl">기도제목</span><span class="val">'+esc(lastPrayer)+'</span></div>' +
-        '<div class="card-line"><span class="lbl">최근 심방</span><span class="val">'+esc(v ? (v.kind+' · '+v.memo) : '기록 없음')+'</span></div>' +
+        '<div class="card-line"><span class="lbl">'+esc(T('card.prayer'))+'</span><span class="val">'+esc(lastPrayer)+'</span></div>' +
+        '<div class="card-line"><span class="lbl">'+esc(T('card.last'))+'</span><span class="val">'+esc(v ? (v.kind+' · '+v.memo) : T('card.none'))+'</span></div>' +
         creditMiniHtml(m) +
         '<div class="card-foot">' +
-          '<span class="prayer-count">진행중 <b>'+op+'</b> · 응답 <b>'+ap+'</b></span>' +
-          '<span class="open">1분 요약 열기 →</span>' +
+          '<span class="prayer-count">'+esc(TE('count.open'))+' <b>'+op+'</b> · '+esc(TE('count.ans'))+' <b>'+ap+'</b></span>' +
+          '<span class="open">'+esc(T('card.open'))+' →</span>' +
         '</div>' +
       '</article>';
   }).join('');
@@ -4635,12 +5815,13 @@ function renderDrawer(){
 
   var d = dueDays(m);
   head.innerHTML = '' +
-    '<div class="avatar char'+(d!==null&&d>=30?' warm':'')+'">'+bustSvg(memberLook(m))+'</div>' +
+    avatarBoxHtml(m, (d!==null&&d>=30?'warm':'')) +
     '<div style="flex:1;min-width:0">' +
       '<h3>'+esc(m.name+' '+m.honorific)+' '+mbtiChip(mbtiOf(m))+'</h3>' +
       '<div class="meta">'+esc(m.district)+' · '+(d===null?'심방 기록 없음':('최근 심방 '+fmtDate(lastVisit(m).date)+' · '+d+'일 전'))+'</div>' +
       '<div class="mbti-row"><span class="mbti-lbl">🎭 MBTI</span><select class="mbti-sel" id="mbtiSel" aria-label="성도 MBTI 선택">'+mbtiOptionsHtml(mbtiOf(m))+'</select></div>' +
       '<div class="tags" style="margin-top:7px">' +
+        '<span class="tag g-tag">' + (genderOf(m) === 'F' ? '👩 여성' : '👨 남성') + '</span>' +
         (m.flags||[]).map(function(f){ return '<span class="tag care">'+esc(f)+'</span>'; }).join('') +
         '<span class="tag">진행중 '+openPrayers(m).length+'</span><span class="tag">응답 '+answeredPrayers(m).length+'</span>' +
         '<span class="tag">도전 '+creditsOf(m)+'</span>' +
@@ -4688,11 +5869,24 @@ function renderDrawer(){
 
   var verseHtml = verseBoxHtml(m);
 
+  var profileHtml = '' +
+    '<section class="panel profile-panel">' +
+      '<div class="panel-h"><h4><span class="step">👤</span>프로필 · 사진 · 특징</h4><span class="aside">카드 · 소그룹 · 성도 화면에 함께 반영</span></div>' +
+      photoPickerHtml(m, 'dPhoto') +
+      '<div class="field" style="margin-top:10px"><label>👨‍👩 성별 (캐릭터)</label>' + genderPickHtml(genderOf(m) || 'M', 'dGender') + '</div>' +
+      '<div class="field" style="margin-top:10px"><label>💡 특징 · 배려 메모</label>' +
+        '<textarea id="dTraits" rows="3" maxlength="200" placeholder="예: 보청기 사용 · 따뜻한 보리차 선호 · 손주 이야기 좋아하심">' + esc(traitsOf(m)) + '</textarea></div>' +
+      '<div class="prof-foot"><span class="prof-hint">저장하면 카드와 1분 요약에 바로 보입니다</span>' +
+        '<button class="btn small primary" type="button" id="btnSaveTraits">특징 저장</button></div>' +
+    '</section>';
+
   body.innerHTML = '' +
+    profileHtml +
     careHtml +
 
     '<section class="panel">' +
       '<div class="panel-h"><h4><span class="step">1</span>1분 요약 — 심방 전에 보는 화면</h4><span class="aside">직전 심방 · 기도제목 · 주의사항</span></div>' +
+      (traitsOf(m) ? '<div class="trait-banner"><b>💡 성도 특징 · 배려</b><span>' + esc(traitsOf(m)) + '</span></div>' : '') +
       (recentCauses(m).length ? '<div class="recent-cause"><b>최근 마음 원인</b>' + causeTagHtml(recentCauses(m)) + '</div>' : '') +
       '<div style="font-size:12px;font-weight:800;color:var(--muted);margin:2px 0 6px">직전 심방 메모</div>' + visitHtml +
       '<div style="font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 6px">진행 중인 기도제목 '+open.length+'</div>' +
@@ -4802,6 +5996,25 @@ function renderDrawer(){
 function bindDrawer(m){
   document.getElementById('btnClose').onclick = closeDrawer;
   paintNearby('p');
+  bindPhotoPicker('dPhoto', function(url){
+    m.photoDataUrl = url || '';
+    save(); renderDrawer(); render();
+    if(isMemberMode()) renderMember();
+    toast(url ? '성도 사진을 저장했습니다.' : '사진을 지우고 캐릭터로 돌아갔습니다.');
+  });
+  bindGenderPick('dGender', genderOf(m) || 'M', function(v){
+    m.gender = v;
+    save(); renderDrawer(); render();
+    if(isMemberMode()) renderMember();
+    toast('성별을 ' + genderLabel(v) + '으로 저장했습니다.');
+  });
+  var saveTraits = document.getElementById('btnSaveTraits');
+  if(saveTraits) saveTraits.onclick = function(){
+    var ta = document.getElementById('dTraits');
+    m.traits = ta ? ta.value.trim() : '';
+    save(); renderDrawer(); render();
+    toast(m.traits ? '특징 메모를 저장했습니다.' : '특징 메모를 비었습니다.');
+  };
   var mbtiSel = document.getElementById('mbtiSel');
   if(mbtiSel) mbtiSel.onchange = function(){ setMemberMbti(m.id, mbtiSel.value); toast('MBTI를 저장했습니다.'); };
   var cpAmen = document.getElementById('cpAmen');
@@ -5392,8 +6605,9 @@ function confirmModal(title, desc, okLabel, onOk){
 /* ---------- add member modal ---------- */
 function addModal(){
   var modal = document.getElementById('modal');
+  var pickedGender = 'M', pickedPhoto = '';
   modal.innerHTML = '' +
-  '<div class="modal-card">' +
+  '<div class="modal-card add-card">' +
     '<h3>성도 카드 추가</h3>' +
     '<p class="sub">실명 대신 이니셜이나 별칭을 쓰면 기록이 더 안전합니다.</p>' +
     '<div class="form-grid two">' +
@@ -5401,7 +6615,12 @@ function addModal(){
       '<div class="field"><label>호칭</label><select id="fHon"><option>성도</option><option>집사</option><option>권사</option><option>청년</option><option>학생</option></select></div>' +
     '</div>' +
     '<div class="field" style="margin-top:8px"><label>구역·소속</label><input id="fDist" placeholder="예: 1구역 · 청년부" maxlength="24"></div>' +
-    '<div class="field" style="margin-top:8px"><label>🎭 MBTI (선택 · 캐릭터와 가이드에 반영)</label><select id="fMbti">'+mbtiOptionsHtml('')+'</select></div>' +
+    '<div class="form-grid two" style="margin-top:8px">' +
+      '<div class="field"><label>👨‍👩 성별 (캐릭터)</label>' + genderPickHtml('M', 'fGender') + '</div>' +
+      '<div class="field"><label>🎭 MBTI (선택)</label><select id="fMbti">' + mbtiOptionsHtml('') + '</select></div>' +
+    '</div>' +
+    '<div class="field" style="margin-top:8px"><label>📷 성도 사진 (선택)</label>' + photoPickerHtml(null, 'fPhoto') + '</div>' +
+    '<div class="field" style="margin-top:8px"><label>💡 특징 · 배려 메모 (선택)</label><textarea id="fTraits" rows="2" maxlength="200" placeholder="예: 보청기 사용 · 따뜻한 보리차 선호 · 손주 이야기 좋아하심"></textarea></div>' +
     '<div class="field" style="margin-top:8px"><label>목회적 주의사항</label><div class="flags" id="flagBox">' +
       FLAGS.map(function(f){ return '<button class="flag" data-f="'+f+'">'+f+'</button>'; }).join('') +
     '</div></div>' +
@@ -5417,15 +6636,30 @@ function addModal(){
       else { picked = picked.filter(function(x){ return x!==f; }); b.classList.remove('on'); }
     };
   });
+  bindGenderPick('fGender', 'M', function(v){ pickedGender = v; });
+  bindPhotoPicker('fPhoto', function(url){
+    pickedPhoto = url;
+    var prev = document.getElementById('fPhotoPrev');
+    if(prev){
+      prev.classList.toggle('has-photo', !!url);
+      prev.innerHTML = url ? '<img src="' + url + '" alt="">' : '<span aria-hidden="true">📷</span>';
+    }
+    var del = document.getElementById('fPhotoDel');
+    if(del) del.hidden = !url;
+  });
   document.getElementById('mCancel').onclick = function(){ modal.classList.remove('show'); };
   document.getElementById('mOk').onclick = function(){
     var name = document.getElementById('fName').value.trim();
     if(!name){ document.getElementById('fName').focus(); toast('이름(이니셜)을 적어 주세요.'); return; }
     var p = document.getElementById('fPrayer').value.trim();
+    var traits = document.getElementById('fTraits').value.trim();
     DB.members.push({
       id:uid(), name:name,
       honorific: document.getElementById('fHon').value,
       district: document.getElementById('fDist').value.trim() || '구역 미지정',
+      gender: pickedGender,
+      photoDataUrl: pickedPhoto || '',
+      traits: traits,
       mbti: (function(){ var el = document.getElementById('fMbti'); return (el && mbtiValid(el.value)) ? el.value : ''; })(),
       flags: picked,
       visits: [],
@@ -5460,7 +6694,7 @@ function threadHtml(m, viewer){
   if(!list.length){
     return '<div class="chat-empty">아직 주고받은 쪽지가 없습니다.<br>상단의 <b>성도 쪽지 체험</b>에서 기도 요청을 보내 보세요.</div>';
   }
-  var mAv = bustSvg(memberLook(m)), pAv = bustSvg(PASTOR_LOOK);
+  var mAv = avatarInner(m), pAv = bustSvg(PASTOR_LOOK);
   return list.map(function(x){
     var mine = (x.from === viewer);
     var isMember = x.from === 'member';
@@ -5877,7 +7111,7 @@ function renderMember(){
     return;
   }
   var av = document.getElementById('mvAvatar');
-  if(av) av.innerHTML = '<span class="av main">' + bustSvg(memberLook(m)) + '</span><span class="av sub">' + bustSvg(PASTOR_LOOK) + '</span>';
+  if(av) av.innerHTML = '<span class="av main' + (memberPhoto(m) ? ' has-photo' : '') + '">' + avatarInner(m) + '</span><span class="av sub">' + bustSvg(PASTOR_LOOK) + '</span>';
   var mvNameEl = document.getElementById('mvName');
   if(mvNameEl) mvNameEl.innerHTML = esc(m.name + ' ' + m.honorific) + ' ' + mbtiChip(mbtiOf(m));
   document.getElementById('mvMeta').textContent = (DB.sender || '담임 목사') + ' · ' + m.district + ' · 이 브라우저에만 저장';
@@ -7896,10 +9130,10 @@ function composeMemberBody(){
   if(!structured) return document.getElementById('mvBody').value.trim();
   function v(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
   var parts = [];
-  if(v('mvS1')) parts.push('[상황] ' + v('mvS1'));
-  if(v('mvS2')) parts.push('[마음] ' + v('mvS2'));
-  if(v('mvS3')) parts.push('[간구] ' + v('mvS3'));
-  if(v('mvS4')) parts.push('[감사] ' + v('mvS4'));
+  if(v('mvS1')) parts.push(prayTag(0) + v('mvS1'));
+  if(v('mvS2')) parts.push(prayTag(1) + v('mvS2'));
+  if(v('mvS3')) parts.push(prayTag(2) + v('mvS3'));
+  if(v('mvS4')) parts.push(prayTag(3) + v('mvS4'));
   return parts.join('\n');
 }
 function clearMemberBody(){
@@ -8035,7 +9269,9 @@ function grpMeName(){
   }
   return DB.sender || '담임 목사';
 }
-function grpAvatarHtml(name, big){
+function grpAvatarHtml(name, big, member){
+  var ph = memberPhoto(member);
+  if(ph) return '<span class="gr-av photo' + (big ? ' big' : '') + '" title="' + esc(name) + '"><img src="' + ph + '" alt=""></span>';
   var ch = String(name || '?').replace(/[\s]/g, '').charAt(0) || '·';
   var hue = 0;
   for(var i=0;i<String(name).length;i++) hue += String(name).charCodeAt(i);
@@ -8061,7 +9297,7 @@ function paintGroups(){
   if(people){
     var avs = (room.members || []).map(function(id){
       var m = DB.members.filter(function(x){ return x.id === id; })[0];
-      return m ? grpAvatarHtml(m.name + ' ' + m.honorific) : '';
+      return m ? grpAvatarHtml(m.name + ' ' + m.honorific, false, m) : '';
     }).join('');
     people.innerHTML = avs + '<span class="gr-count">' + (room.members || []).length + '명</span>';
   }
@@ -8086,7 +9322,7 @@ function paintGroups(){
       var t = '';
       try{ t = new Date(p.at).toLocaleTimeString('ko-KR', { hour:'numeric', minute:'2-digit' }); }catch(e){}
       return '<div class="gr-post ' + esc(p.kind || '') + (mine ? ' mine' : '') + '">' +
-        grpAvatarHtml(p.who || '성도') +
+        grpAvatarHtml(p.who || '성도', false, DB.members.filter(function(x){ return (x.name + ' ' + x.honorific) === p.who; })[0]) +
         '<div class="gr-bubble"><div class="gr-b-top"><b>' + esc(p.who || '성도') + '</b><span>' + ic + ' ' + esc(lb) + ' · ' + esc(t) + '</span></div>' +
         '<div class="gr-b-tx">' + esc(p.text || '') + '</div></div></div>';
     }).join('') : '<div class="cal-none">아직 나눔이 없습니다. 첫 마음을 나눠 주세요.</div>';
@@ -9215,6 +10451,48 @@ document.addEventListener('click', function(e){
   menu.addEventListener('click', function(e){
     var it = e.target && e.target.closest ? e.target.closest('.pm-item') : null;
     if(it) closeMenu();
+  });
+})();
+
+/* 모바일 하단 탭바 — 새 기능이 아니라 기존 버튼을 대신 눌러 주는 내비게이션 */
+(function(){
+  var bar = document.getElementById('tabbar');
+  if(!bar) return;
+  var targets = {calendar:'btnCalendar', pray:'btnPray', add:'btnAdd', more:'btnMore'};
+  var items = bar.querySelectorAll('[data-tab]');
+  function setOn(el){
+    Array.prototype.forEach.call(items, function(b){
+      var on = (b === el);
+      b.classList.toggle('on', on);
+      if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+  function toTop(){
+    try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0, 0); }
+  }
+  bar.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('[data-tab]') : null;
+    if(!b) return;
+    var key = b.getAttribute('data-tab');
+    setOn(b);
+    if(key === 'list'){ toTop(); return; }
+    if(key === 'more') toTop();
+    var el = document.getElementById(targets[key]);
+    if(el) el.click();
+    setTimeout(function(){ setOn(items[0]); }, 1200);
+  });
+})();
+
+/* 🌐 언어 초기화 · 전환 */
+LANG = loadLang();
+try{ applyLangStatic(); }catch(e){}
+(function(){
+  var lp = document.getElementById('langPick');
+  if(!lp) return;
+  lp.value = curLang();
+  lp.addEventListener('change', function(){
+    setLang(lp.value, true);
+    try{ toast(LANG_META[curLang()].flag + ' ' + LANG_META[curLang()].label); }catch(e){}
   });
 })();
 
