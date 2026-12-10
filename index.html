@@ -10478,7 +10478,12 @@ document.addEventListener('click', function(e){
     if(key === 'list'){ toTop(); return; }
     if(key === 'more') toTop();
     var el = document.getElementById(targets[key]);
-    if(el) el.click();
+    if(key === 'more'){
+      /* 같은 클릭 이벤트가 문서까지 올라가 메뉴를 닫지 않도록 다음 틱에 연다 */
+      setTimeout(function(){ if(el) el.click(); }, 30);
+    } else if(el){
+      el.click();
+    }
     setTimeout(function(){ setOn(items[0]); }, 1200);
   });
 })();
