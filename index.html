@@ -4490,11 +4490,17 @@ var MUSIC = (function(){
   ];
 
   function ensure(){
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
     if(ctx) return true;
     if(!AC) return false;
     try{ ctx = new AC(); }catch(e){ return false; }
-    /* 따뜻한 저역 위주 — 톤을 부드럽게 깎는다 */
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2300; lp.Q.value = 0.4;
+    /* 따뜻한 저·중음역 — 폰 스피커에서도 또렷하되 부드럽게 */
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800; lp.Q.value = 0.4;
+    var comp = ctx.createDynamicsCompressor ? ctx.createDynamicsCompressor() : null;
+    if(comp){
+      comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 3.5;
+      comp.attack.value = 0.01; comp.release.value = 0.2;
+    }
     master = ctx.createGain(); master.gain.value = 0.0001;
     trem = ctx.createGain(); trem.gain.value = 1;
     /* 미세한 트레몰로 */
@@ -4506,12 +4512,23 @@ var MUSIC = (function(){
     var cl = ctx.createOscillator(); cl.frequency.value = 0.5;
     var cg = ctx.createGain(); cg.gain.value = 0.0035;
     cl.connect(cg); cg.connect(dl.delayTime); cl.start();
-    var wet = ctx.createGain(); wet.gain.value = 0.2;
+    var wet = ctx.createGain(); wet.gain.value = 0.22;
     var dry = ctx.createGain(); dry.gain.value = 1;
+    var out = comp || ctx.destination;
+    if(comp) comp.connect(ctx.destination);
     trem.connect(master); master.connect(lp);
-    lp.connect(dry); dry.connect(ctx.destination);
-    lp.connect(dl); dl.connect(wet); wet.connect(ctx.destination);
+    lp.connect(dry); dry.connect(out);
+    lp.connect(dl); dl.connect(wet); wet.connect(out);
     return true;
+  }
+  function unlockIOSAudio(){
+    /* iOS Safari 무음 스위치 상태에서도 Web Audio가 재생되도록 짧은 무음 <audio> 한 번 트리거 */
+    try{
+      var a = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+      a.volume = 0.01;
+      var p = a.play();
+      if(p && p.catch) p.catch(function(){});
+    }catch(e){}
   }
 
   /* 로즈 피아노: 부드러운 어택 + 빨리 사라지는 벨 배음 */
@@ -4562,34 +4579,51 @@ var MUSIC = (function(){
       var t0 = nextBar;
       /* 피아노 컴핑 — 첫 박에 코드, 2.5박에 살짝 올린 스탭 */
       for(var k = 0; k < ch.keys.length; k++){
-        epNote(ch.keys[k], t0 + k * 0.006, 2.1, k === 0 ? 0.075 : 0.062);
+        epNote(ch.keys[k], t0 + k * 0.006, 2.1, k === 0 ? 0.17 : 0.14);
       }
       for(var j = 2; j < ch.keys.length; j++){
-        epNote(ch.keys[j] * 2, t0 + 2.5 * BEAT, 0.9, 0.032);
+        epNote(ch.keys[j] * 2, t0 + 2.5 * BEAT, 0.9, 0.08);
       }
       /* 워킹 베이스 — 네 박 */
       for(var b = 0; b < 4; b++){
-        bassNote(ch.bass[b], t0 + b * BEAT, BEAT * 0.92, 0.085);
+        bassNote(ch.bass[b], t0 + b * BEAT, BEAT * 0.92, 0.20);
       }
-      /* 브러시 — 2·4박에 아주 연하게, 2.5박에 고스트 */
-      brush(t0 + 1 * BEAT, 0.018);
-      brush(t0 + 3 * BEAT, 0.015);
-      brush(t0 + 2.5 * BEAT, 0.008);
+      /* 브러시 — 2·4박에 연하게, 2.5박에 고스트 */
+      brush(t0 + 1 * BEAT, 0.045);
+      brush(t0 + 3 * BEAT, 0.038);
+      brush(t0 + 2.5 * BEAT, 0.022);
       nextBar += 4 * BEAT;
       bar++;
     }
   }
-  function start(){
-    if(!ensure()) return false;
-    try{ if(ctx.state === 'suspended') ctx.resume(); }catch(e){}
-    playing = true;
-    nextBar = ctx.currentTime + 0.12;
-    bar = 0;
+  function rampUp(){
+    if(!ctx || !master) return;
     try{
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
-      master.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 1.8);
+      master.gain.linearRampToValueAtTime(0.95, ctx.currentTime + 0.35);
     }catch(e){}
+  }
+  function start(){
+    if(!ensure()) return false;
+    unlockIOSAudio();
+    playing = true;
+    nextBar = ctx.currentTime + 0.05;
+    bar = 0;
+    try{
+      if(ctx.state === 'suspended'){
+        var p = ctx.resume();
+        if(p && p.then){
+          p.then(function(){
+            if(!playing) return;
+            nextBar = Math.max(nextBar, ctx.currentTime + 0.04);
+            rampUp();
+            schedule();
+          }).catch(function(){});
+        }
+      }
+    }catch(e){}
+    rampUp();
     if(timer) clearInterval(timer);
     timer = setInterval(schedule, 150);
     schedule();
@@ -4628,8 +4662,13 @@ function paintMusic(){
 }
 if(musicBtn){
   musicBtn.onclick = function(){
-    if(MUSIC.isOn()) MUSIC.stop();
-    else if(!MUSIC.start()) toast('이 브라우저에서는 소리를 켤 수 없습니다.');
+    if(MUSIC.isOn()){
+      MUSIC.stop();
+    } else if(!MUSIC.start()){
+      toast('이 브라우저에서는 소리를 켤 수 없습니다.');
+    } else {
+      toast('재즈 BGM을 켰습니다. 소리가 작으면 기기 음량·무음 모드를 확인해 주세요.');
+    }
     paintMusic();
   };
   paintMusic();
