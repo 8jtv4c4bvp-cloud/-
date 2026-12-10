@@ -1493,6 +1493,18 @@ body[data-typefont="large"] .stat .v{font-size:20px}
 })();
 </script>
 
+<div class="bgm-dock" role="region" aria-label="배경음악 플레이어">
+  <button id="bgmToggle" class="bgm-player" type="button" aria-label="CCM Jazz BGM 재생 및 정지" aria-pressed="false">
+    <span class="equalizer" aria-hidden="true">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </span>
+    <span class="bgm-label" id="bgmStatus">CCM Jazz BGM · OFF</span>
+  </button>
+  <button id="bgmTrackBtn" class="bgm-track-btn" type="button">❄️ 스노우</button>
+</div>
 <script>
 (function(){
 "use strict";
@@ -5313,17 +5325,5 @@ document.addEventListener('pointerdown', function(){ ALERT.prime(); }, {once:tru
 render();
 })();
 </script>
-<div class="bgm-dock" role="region" aria-label="배경음악 플레이어">
-  <button id="bgmToggle" class="bgm-player" type="button" aria-label="CCM Jazz BGM 재생 및 정지" aria-pressed="false">
-    <span class="equalizer" aria-hidden="true">
-      <span class="bar"></span>
-      <span class="bar"></span>
-      <span class="bar"></span>
-      <span class="bar"></span>
-    </span>
-    <span class="bgm-label" id="bgmStatus">CCM Jazz BGM · OFF</span>
-  </button>
-  <button id="bgmTrackBtn" class="bgm-track-btn" type="button">❄️ 스노우</button>
-</div>
 </body>
 </html>
