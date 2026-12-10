@@ -1502,6 +1502,7 @@ function bindDrawer(m){
     var kind = CHAT_KIND[m.id] || 'note';
     sendMessage(m, 'pastor', kind, '', body, verse);
     CHAT_DRAFT[m.id] = ''; CHAT_KIND[m.id] = 'note'; CHAT_VERSE[m.id] = null;
+    VERSE_UI.open = false;   /* 보낸 뒤에는 대화창(방금 보낸 카드)이 보이도록 접는다 */
     refreshAll();
     toast(verse ? '말씀 카드를 담아 보냈습니다.' : (kind === 'schedule' ? '심방 일정을 제안했습니다.' : '답장을 보냈습니다.'));
   };
