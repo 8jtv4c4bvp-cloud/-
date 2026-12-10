@@ -1103,21 +1103,29 @@ body[data-typefont="large"] .stat .v{font-size:20px}
   .credit-panel .panel-h .aside{font-size:10.5px}
   .coupon{width:100%}
 }
-/* v8: 플로팅 CCM Jazz & 스노우 BGM 플레이어 */
+/* v10: 플로팅 LP 턴테이블 + CCM Jazz / 어쿠스틱 트리오 / 스노우 BGM 플레이어 */
 .bgm-dock{
   position:fixed; bottom:20px; right:20px; z-index:45;
   display:flex; align-items:center; gap:6px;
-  background:rgba(24, 34, 29, 0.90); color:#f5f3ef;
+  background:rgba(24, 34, 29, 0.92); color:#f5f3ef;
   border:1px solid rgba(230, 194, 128, 0.45);
   backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
   padding:7px 12px 7px 14px; border-radius:999px;
   box-shadow:0 10px 28px rgba(0, 0, 0, 0.28);
 }
 .bgm-player{
-  display:flex; align-items:center; gap:10px;
+  display:flex; align-items:center; gap:9px;
   background:transparent; border:0; color:#f5f3ef;
   cursor:pointer; padding:3px 2px; font-family:inherit;
 }
+.vinyl-disc{
+  width:20px; height:20px; border-radius:50%; border:1.5px solid #e6c280;
+  position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.vinyl-disc::after{content:""; width:4.5px; height:4.5px; border-radius:50%; background:#e6c280}
+.vinyl-disc::before{content:""; position:absolute; inset:3px; border-radius:50%; border-top:1px solid #e6c280; opacity:.7}
+.bgm-player.playing .vinyl-disc{animation:spinVinyl 3s linear infinite}
+@keyframes spinVinyl{100%{transform:rotate(360deg)}}
 .bgm-player .equalizer{display:flex; align-items:flex-end; gap:2.5px; height:15px; width:17px}
 .bgm-player .bar{width:3px; height:4px; background:#e6c280; border-radius:2px; transition:height .2s ease}
 .bgm-player.playing .bar:nth-child(1){animation:bgmEq .9s infinite ease-in-out}
@@ -1494,16 +1502,17 @@ body[data-typefont="large"] .stat .v{font-size:20px}
 </script>
 
 <div class="bgm-dock" role="region" aria-label="배경음악 플레이어">
-  <button id="bgmToggle" class="bgm-player" type="button" aria-label="CCM Jazz BGM 재생 및 정지" aria-pressed="false">
+  <button id="bgmToggle" class="bgm-player" type="button" aria-label="BGM 재생 및 정지" aria-pressed="false">
+    <span class="vinyl-disc" aria-hidden="true"></span>
     <span class="equalizer" aria-hidden="true">
       <span class="bar"></span>
       <span class="bar"></span>
       <span class="bar"></span>
       <span class="bar"></span>
     </span>
-    <span class="bgm-label" id="bgmStatus">CCM Jazz BGM · OFF</span>
+    <span class="bgm-label" id="bgmStatus">어쿠스틱 트리오 · OFF</span>
   </button>
-  <button id="bgmTrackBtn" class="bgm-track-btn" type="button">❄️ 스노우</button>
+  <button id="bgmTrackBtn" class="bgm-track-btn" type="button">곡 변경</button>
 </div>
 <script>
 (function(){
@@ -4811,21 +4820,33 @@ var MUSIC = (function(){
   return { start:start, stop:stop, isOn:function(){ return playing; }, muted:function(){ return !AC; } };
 })();
 
-/* v8 — CCM Jazz Synth (Fmaj9 -> Em7 -> Dm9 -> Cmaj9) + 스노우 BGM 전환 */
+/* v10 — 어쿠스틱 CCM 재즈 트리오 (펠트 피아노 + 콘트라베이스 + 브러시) + CCM Jazz + 스노우 BGM */
 var CCM_MUSIC = (function(){
   var AC = window.AudioContext || window.webkitAudioContext;
-  var ctx = null, playing = false, timer = null, step = 0, track = 'ccm';
+  var ctx = null, playing = false, timer = null, step = 0, beat = 0, track = 'trio', noiseBuffer = null;
   var CHORDS = [
     [174.61, 220.00, 261.63, 329.63, 392.00], /* Fmaj9 */
     [164.81, 196.00, 246.94, 293.66, 392.00], /* Em7 */
     [146.83, 174.61, 220.00, 261.63, 329.63], /* Dm9 */
     [130.81, 164.81, 196.00, 246.94, 293.66]  /* Cmaj9 */
   ];
+  var TRIO = [
+    {piano:[146.83,174.61,220.00,261.63,329.63], bass:[73.42,87.31,110.00,98.00]},   /* Dm9 */
+    {piano:[98.00,174.61,220.00,246.94,329.63],  bass:[98.00,123.47,146.83,110.00]}, /* G13 */
+    {piano:[130.81,164.81,196.00,246.94,293.66], bass:[65.41,82.41,98.00,123.47]},  /* Cmaj9 */
+    {piano:[110.00,196.00,277.18,349.23],        bass:[110.00,98.00,82.41,77.78]}   /* A7b13 */
+  ];
   function init(){
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
     if(!ctx){
       if(!AC) return false;
       try{ ctx = new AC(); }catch(e){ return false; }
+    }
+    if(!noiseBuffer && ctx){
+      var bs = ctx.sampleRate * 1.5;
+      noiseBuffer = ctx.createBuffer(1, bs, ctx.sampleRate);
+      var d = noiseBuffer.getChannelData(0);
+      for(var i = 0; i < bs; i++) d[i] = Math.random() * 2 - 1;
     }
     if(ctx.state === 'suspended'){
       try{ ctx.resume(); }catch(e){}
@@ -4866,7 +4887,7 @@ var CCM_MUSIC = (function(){
     overtone.stop(startTime + duration + 0.1);
   }
   function scheduleChord(){
-    if(!playing || !ctx) return;
+    if(!playing || !ctx || track !== 'ccm') return;
     var now = ctx.currentTime;
     var chord = CHORDS[step % CHORDS.length];
     for(var idx = 0; idx < chord.length; idx++){
@@ -4877,11 +4898,73 @@ var CCM_MUSIC = (function(){
     step++;
     timer = setTimeout(scheduleChord, 3600);
   }
+  /* 어쿠스틱 CCM 재즈 트리오 */
+  function playFeltPiano(freqs, time, duration){
+    freqs.forEach(function(freq, index){
+      var t = time + index * 0.032;
+      var osc = ctx.createOscillator(), sub = ctx.createOscillator();
+      var filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
+      sub.type = 'sine'; sub.frequency.setValueAtTime(freq, t);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, t);
+      filter.frequency.exponentialRampToValueAtTime(310, t + duration);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.095, t + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(filter); sub.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); sub.start(t);
+      osc.stop(t + duration + 0.05); sub.stop(t + duration + 0.05);
+    });
+  }
+  function playUprightBass(freq, time, duration){
+    var osc = ctx.createOscillator(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq * 1.015, time);
+    osc.frequency.exponentialRampToValueAtTime(freq, time + 0.07);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(420, time);
+    filter.frequency.exponentialRampToValueAtTime(170, time + duration);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(0.24, time + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    osc.start(time); osc.stop(time + duration + 0.05);
+  }
+  function playBrushSwish(time, accent){
+    if(!noiseBuffer) return;
+    var src = ctx.createBufferSource(); src.buffer = noiseBuffer;
+    var filter = ctx.createBiquadFilter(); filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(accent ? 3200 : 2400, time);
+    filter.Q.setValueAtTime(1.8, time);
+    var gain = ctx.createGain(), dur = accent ? 0.24 : 0.14, vol = accent ? 0.042 : 0.024;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    src.start(time); src.stop(time + dur + 0.02);
+  }
+  function tickTrio(){
+    if(!playing || !ctx || track !== 'trio') return;
+    var beatSec = 60 / 72, now = ctx.currentTime;
+    var barIndex = Math.floor(beat / 4) % TRIO.length;
+    var beatInBar = beat % 4;
+    var cur = TRIO[barIndex];
+    playUprightBass(cur.bass[beatInBar], now, beatSec * 0.92);
+    var isBackbeat = (beatInBar === 1 || beatInBar === 3);
+    playBrushSwish(now, isBackbeat);
+    if(isBackbeat) playBrushSwish(now + beatSec * 0.66, false);
+    if(beatInBar === 0) playFeltPiano(cur.piano, now, beatSec * 2.4);
+    else if(beatInBar === 2) playFeltPiano(cur.piano, now + beatSec * 0.66, beatSec * 1.4);
+    beat++;
+    timer = setTimeout(tickTrio, beatSec * 1000);
+  }
   function start(){
     if(track === 'snow') return MUSIC.start();
     if(!init()) return false;
     playing = true;
-    scheduleChord();
+    if(track === 'trio') tickTrio();
+    else scheduleChord();
     return true;
   }
   function stop(){
@@ -4893,11 +4976,16 @@ var CCM_MUSIC = (function(){
   function setTrack(t){
     var wasOn = isOn();
     stop();
-    track = (t === 'snow') ? 'snow' : 'ccm';
+    track = (t === 'snow' || t === 'ccm' || t === 'trio') ? t : 'trio';
     if(wasOn) start();
   }
+  function nextTrack(){
+    var order = ['trio', 'ccm', 'snow'];
+    var idx = order.indexOf(track);
+    setTrack(order[(idx + 1) % order.length]);
+  }
   function getTrack(){ return track; }
-  return { start:start, stop:stop, isOn:isOn, setTrack:setTrack, getTrack:getTrack };
+  return { start:start, stop:stop, isOn:isOn, setTrack:setTrack, nextTrack:nextTrack, getTrack:getTrack };
 })();
 
 /* ---------- v2 바인딩: 보기 전환 · 보안 · 화면 가리기 ---------- */
@@ -4912,14 +5000,17 @@ var musicBtn = document.getElementById('btnMusic');
 var bgmToggleBtn = document.getElementById('bgmToggle');
 var bgmStatusEl = document.getElementById('bgmStatus');
 var bgmTrackBtn = document.getElementById('bgmTrackBtn');
+function trackLabel(tr){
+  return tr === 'snow' ? '스노우 BGM' : (tr === 'ccm' ? 'CCM Jazz BGM' : '어쿠스틱 트리오');
+}
 function paintMusic(){
   var on = CCM_MUSIC.isOn();
   var tr = CCM_MUSIC.getTrack();
-  var name = tr === 'snow' ? '스노우 BGM' : 'CCM Jazz BGM';
+  var name = trackLabel(tr);
   if(musicBtn){
     musicBtn.classList.toggle('on', on);
     musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    musicBtn.textContent = on ? ('🎵 ' + name) : ('🎹 ' + name);
+    musicBtn.textContent = on ? ('🎵 ' + name) : ('💿 ' + name);
     musicBtn.title = on ? (name + '을 끕니다') : (name + '을 켭니다 (외부 요청 0건)');
   }
   if(bgmToggleBtn){
@@ -4930,8 +5021,9 @@ function paintMusic(){
     bgmStatusEl.textContent = name + (on ? ' · ON' : ' · OFF');
   }
   if(bgmTrackBtn){
-    bgmTrackBtn.textContent = tr === 'snow' ? '🎹 재즈' : '❄️ 스노우';
-    bgmTrackBtn.title = tr === 'snow' ? 'CCM Jazz BGM으로 전환' : '스노우 BGM으로 전환';
+    var nextName = tr === 'trio' ? '🎹 CCM' : (tr === 'ccm' ? '❄️ 스노우' : '💿 트리오');
+    bgmTrackBtn.textContent = nextName;
+    bgmTrackBtn.title = '다른 BGM 곡으로 전환';
   }
 }
 function toggleMusicAll(){
@@ -4940,8 +5032,7 @@ function toggleMusicAll(){
   } else if(!CCM_MUSIC.start()){
     toast('이 브라우저에서는 소리를 켤 수 없습니다.');
   } else {
-    var name = CCM_MUSIC.getTrack() === 'snow' ? '스노우 BGM' : 'CCM Jazz BGM';
-    toast(name + '을 켰습니다. 소리가 작으면 기기 음량·무음 모드를 확인해 주세요.');
+    toast(trackLabel(CCM_MUSIC.getTrack()) + '을 켰습니다. 소리가 작으면 기기 음량·무음 모드를 확인해 주세요.');
   }
   paintMusic();
 }
@@ -4949,7 +5040,7 @@ if(musicBtn) musicBtn.onclick = toggleMusicAll;
 if(bgmToggleBtn) bgmToggleBtn.onclick = toggleMusicAll;
 if(bgmTrackBtn){
   bgmTrackBtn.onclick = function(){
-    CCM_MUSIC.setTrack(CCM_MUSIC.getTrack() === 'snow' ? 'ccm' : 'snow');
+    CCM_MUSIC.nextTrack();
     paintMusic();
   };
 }
