@@ -414,6 +414,130 @@ ul{margin:0;padding:0;list-style:none}
   color:#8A6320;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;
   margin-top:1px;
 }
+/* =========================================================
+   v2 — 보기 전환 · 쪽지·실시간 대화 · 화면 가리기 · PIN 잠금
+   ========================================================= */
+.topbar-sub{border-top:1px solid var(--line);background:rgba(252,253,252,.92)}
+.topbar-sub-inner{max-width:1180px;margin:0 auto;padding:7px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mode-switch{display:inline-flex;background:#EDF1F0;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.mode-switch button{border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.mode-switch button.on{background:var(--surface);color:var(--primary-dark);box-shadow:0 1px 3px rgba(27,42,47,.14)}
+.sub-actions{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sub-actions .btn{font-size:12px;padding:6px 10px;border-radius:9px}
+.btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.live-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ok);background:var(--ok-soft);border:1px solid #CFE3D7;border-radius:999px;padding:4px 9px;white-space:nowrap;transition:.2s}
+.live-chip .d{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:livePulse 1.8s infinite}
+.live-chip.flash{background:#D3EBDD;border-color:#A9D6BC;transform:scale(1.02)}
+@keyframes livePulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+
+/* 드로어·쪽지 화면에서는 설치 안내 알약이 입력 버튼을 가리지 않게 숨긴다 */
+body.drawer-open .pwa-tip,body.member-mode .pwa-tip{display:none !important}
+
+/* 드로어가 열려 있어도 상단 바(가리기·PIN)를 쓸 수 있게 한다 */
+.topbar{z-index:45}
+.drawer{top:var(--topbar-h,0px)}
+
+/* 쪽지 대화 */
+.chat-panel .panel-h .live-chip{font-size:10px;padding:3px 8px}
+.chat-thread{display:flex;flex-direction:column;gap:11px;max-height:300px;overflow-y:auto;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px}
+.chat-empty{text-align:center;font-size:12px;color:var(--faint);line-height:1.7;padding:14px 6px}
+.msg{display:flex;flex-direction:column;max-width:100%}
+.msg.mine{align-items:flex-end}
+.msg.theirs{align-items:flex-start}
+.msg-who{font-size:10.5px;font-weight:700;color:var(--faint);margin:0 5px 3px}
+.bubble{max-width:min(430px,88%);padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.6;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft)}
+.msg.mine .bubble{background:var(--primary);border-color:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.msg.theirs .bubble{border-bottom-left-radius:4px}
+.b-tag{display:inline-block;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:#8A611F;border:1px solid #EEDCC2;margin-bottom:5px}
+.msg.mine .b-tag{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.3)}
+.b-title{font-weight:800;font-size:13.5px;color:var(--ink);margin-bottom:2px}
+.msg.mine .b-title{color:#fff}
+.msg.mine .msg-who{text-align:right;padding-right:4px}
+.b-text{white-space:pre-wrap}
+.b-note{font-size:10.5px;margin-top:5px;opacity:.8;font-weight:700}
+.chat-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chat-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;min-height:66px;resize:vertical;margin-top:8px;outline:none;line-height:1.55;background:var(--surface)}
+.chat-input:focus{border-color:var(--primary-line);box-shadow:0 0 0 3px rgba(44,95,90,.08)}
+.chat-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chat-hint{font-size:11px;color:var(--faint)}
+
+/* 성도 쪽지 화면 */
+.member-wrap{max-width:820px;margin:0 auto;padding:22px 22px 70px}
+body.member-mode .wrap,body.member-mode .foot-note{display:none}
+.member-head{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+.member-head .avatar{width:48px;height:48px;font-size:18px}
+.member-head h2{font-size:19px;font-weight:800;letter-spacing:-.5px}
+.member-head .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.member-head .live-chip{margin-left:auto}
+.member-note{margin-top:12px;background:var(--primary-soft);border:1px solid var(--primary-line);border-radius:11px;padding:10px 13px;font-size:12px;color:var(--primary-dark);line-height:1.6}
+.member-wrap .thread{max-height:min(46vh,400px);margin-top:12px}
+.mv-prayers{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font-size:12.5px}
+.mv-prayers summary{cursor:pointer;font-weight:700;color:var(--primary-dark)}
+.mv-prayers ul{margin-top:7px;display:flex;flex-direction:column;gap:6px}
+.mv-prayers li{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:6px}
+.mv-prayers li span{flex:0 0 auto;color:var(--faint);font-size:10.5px}
+.mv-prayers li.none{color:var(--faint);border-top:none}
+.composer{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow)}
+.composer-tabs{display:flex;gap:6px;margin-bottom:9px}
+.composer-tabs button{flex:1;border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.composer-tabs button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.composer input,.composer textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px;outline:none;background:var(--surface)}
+.composer textarea{min-height:78px;resize:vertical;margin-top:7px;line-height:1.6}
+.composer input:focus,.composer textarea:focus{border-color:var(--primary-line);box-shadow:0 0 0 3px rgba(44,95,90,.08)}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+.composer-foot .hint{font-size:11px;color:var(--faint)}
+
+/* 화면 가리기 */
+body.privacy-blur .wrap,body.privacy-blur .drawer,body.privacy-blur .member-wrap{filter:blur(11px) saturate(.5);pointer-events:none;user-select:none}
+.privacy-veil{position:fixed;inset:0;z-index:56;display:flex;align-items:center;justify-content:center;background:rgba(20,32,35,.26);padding:20px}
+.pv-card{background:rgba(255,255,255,.97);border:1px solid var(--primary-line);border-radius:18px;padding:24px 22px;text-align:center;max-width:330px;box-shadow:0 24px 60px rgba(20,32,35,.28)}
+.pv-ic{font-size:30px;line-height:1;margin-bottom:10px}
+.pv-card strong{display:block;font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.pv-card p{font-size:12.5px;color:var(--muted);margin:7px 0 15px;line-height:1.6}
+.pv-card .btn{width:100%}
+.pv-tip{display:block;margin-top:10px;font-size:11px;color:var(--faint)}
+
+/* PIN 잠금 */
+.lock-screen{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(120% 100% at 50% 0%,#2A5A55 0%,#1B3B38 55%,#142B29 100%)}
+.lock-card{width:min(330px,100%);text-align:center;color:#fff}
+.lock-logo{width:52px;height:52px;border-radius:15px;margin:0 auto 14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;letter-spacing:-1px}
+.lock-card h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
+.lock-card .sub{font-size:12px;color:rgba(255,255,255,.66);margin-top:5px;line-height:1.5}
+.pin-dots{display:flex;gap:13px;justify-content:center;margin:20px 0 6px}
+.pin-dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);transition:.15s;display:block}
+.pin-dots i.on{background:#fff;border-color:#fff;transform:scale(1.05)}
+.pin-dots.err i{border-color:#F1A79E;background:rgba(241,167,158,.5)}
+.pin-err{min-height:17px;font-size:11.5px;color:#F4B7AE;font-weight:600}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.keypad button{height:52px;border-radius:13px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:19px;font-weight:600;transition:.12s}
+.keypad button:hover{background:rgba(255,255,255,.17)}
+.keypad button.del{font-size:14px;font-weight:700}
+.keypad button.ok{background:rgba(255,255,255,.9);color:#1B3B38;font-size:13px;font-weight:800;border-color:transparent}
+.lock-card .lock-cancel{margin-top:14px;color:rgba(255,255,255,.7);font-size:12px;text-decoration:underline}
+.lock-tip{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:10.5px;color:rgba(255,255,255,.38)}
+
+/* 보안 모달 */
+.sec-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.sec-txt b{display:block;font-size:12.5px;font-weight:800;color:var(--ink)}
+.sec-txt span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45}
+.sec-actions{display:flex;gap:7px;margin-top:9px}
+.sec-divider{height:1px;background:var(--line);margin:15px 0 4px}
+.sec-note{font-size:11px;color:var(--faint);line-height:1.6;margin-top:12px}
+
+@media (max-width:900px){
+  .topbar-sub-inner{padding:7px 16px}
+  .member-wrap{padding:16px 14px 70px}
+}
+@media (max-width:480px){
+  .topbar-sub-inner{padding:6px 12px;gap:6px}
+  .mode-switch button{padding:4px 10px;font-size:11.5px}
+  .sub-actions{width:100%;margin-left:0;gap:5px}
+  .sub-actions .btn{flex:1 1 0;justify-content:center;padding:5px 5px;font-size:11px;white-space:nowrap}
+  .sub-actions .live-chip{display:none}
+  .member-head{flex-wrap:wrap}
+  .member-head .live-chip{margin-left:0}
+}
+
 [hidden]{display:none !important}
 @media (max-width:640px){
   .pwa-tip{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px)}
@@ -442,6 +566,20 @@ ul{margin:0;padding:0;list-style:none}
       <button class="btn small btn-desktop" id="btnImport">불러오기</button>
       <input type="file" id="fileImport" accept="application/json,.json" hidden>
       <button class="btn small ghost" id="btnSample" title="처음 상태의 예시 데이터로 되돌립니다">샘플 초기화</button>
+    </div>
+  </div>
+  <div class="topbar-sub">
+    <div class="topbar-sub-inner">
+      <div class="mode-switch" role="group" aria-label="화면 전환">
+        <button id="modePastor" class="on" type="button">목회자 보기</button>
+        <button id="modeMember" type="button">성도 쪽지 체험</button>
+      </div>
+      <div class="sub-actions">
+        <button class="btn small" id="btnBlur" type="button" title="성도 이름·메모·대화를 즉시 흐리게 가립니다">🙈 화면 가리기</button>
+        <button class="btn small" id="btnSecurity" type="button" title="4자리 PIN 잠금을 설정합니다">🔒 보안 · PIN</button>
+        <button class="btn small" id="btnNewWindow" type="button" title="성도 쪽지 화면을 새 창으로 엽니다">↗ 성도 쪽지 새 창</button>
+        <span class="live-chip" id="liveChip" title="같은 브라우저의 두 탭이 실시간으로 연결됩니다"><span class="d"></span>실시간 연결</span>
+      </div>
     </div>
   </div>
 </header>
@@ -490,6 +628,73 @@ ul{margin:0;padding:0;list-style:none}
     <span>실명 대신 이니셜·별칭 사용을 권합니다</span>
   </div>
 </main>
+
+<!-- ===================== 성도 쪽지 체험 화면 (?mode=member&id=...) ===================== -->
+<div class="member-wrap" id="memberView" hidden>
+  <div class="member-head">
+    <div class="avatar" id="mvAvatar">성</div>
+    <div style="min-width:0">
+      <h2 id="mvName">성도</h2>
+      <div class="meta" id="mvMeta">담임 목사 · 이 브라우저에만 저장</div>
+    </div>
+    <span class="live-chip" id="mvLive"><span class="d"></span>실시간 연결</span>
+  </div>
+
+  <div class="member-note">이 화면은 <b>성도가 보는 쪽지함</b>입니다. 기도 요청을 보내면 목회자의 기도제목 목록에 바로 추가되고, 목회자 화면과 이 화면이 새로고침 없이 이어집니다.</div>
+
+  <div class="chat-thread thread" id="mvThread"></div>
+
+  <details class="mv-prayers" id="mvPrayers">
+    <summary>내 기도제목 <b id="mvPrayerCount">0</b>건 · 목록 보기</summary>
+    <ul id="mvPrayerList"></ul>
+  </details>
+
+  <div class="composer">
+    <div class="composer-tabs" role="group" aria-label="보낼 종류">
+      <button type="button" data-mkind="prayer" class="on">기도 요청</button>
+      <button type="button" data-mkind="note">쪽지</button>
+    </div>
+    <input id="mvTitle" placeholder="제목 (예: 아버지 수술을 위해)" maxlength="60" autocomplete="off">
+    <textarea id="mvBody" placeholder="내용을 적어 주세요. 보내면 목회자에게 바로 전달됩니다." maxlength="600"></textarea>
+    <div class="composer-foot">
+      <span class="hint" id="mvHint">보내면 목회자 화면에 0초 만에 도착합니다</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn small danger-ghost" id="mvClear" type="button">대화 비우기</button>
+        <button class="btn small primary" id="mvSend" type="button">기도 요청 보내기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 화면 가리기 막 -->
+<div class="privacy-veil" id="privacyVeil" hidden>
+  <div class="pv-card">
+    <div class="pv-ic" aria-hidden="true">🙈</div>
+    <strong>화면을 가렸습니다</strong>
+    <p>성도 이름·메모·대화 내용이 흐려집니다.<br>아래 버튼을 누르면 원래 화면으로 돌아갑니다.</p>
+    <button class="btn primary" id="pvReveal" type="button">눌러서 화면 보기</button>
+    <span class="pv-tip" id="pvTip">PIN을 설정했다면 PIN을 확인한 뒤 열립니다</span>
+  </div>
+</div>
+
+<!-- PIN 잠금 화면 -->
+<div class="lock-screen" id="lockScreen" hidden>
+  <div class="lock-card">
+    <div class="lock-logo">심</div>
+    <h2>심방노트 잠금</h2>
+    <div class="sub" id="lockSub">4자리 PIN을 입력해 주세요</div>
+    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-err" id="pinErr"></div>
+    <div class="keypad" id="keypad">
+      <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+      <button type="button" class="del" data-key="del">지우기</button><button type="button" data-key="0">0</button><button type="button" class="ok" data-key="ok">열기</button>
+    </div>
+    <button class="btn small ghost lock-cancel" id="lockCancel" type="button" hidden>취소</button>
+    <div class="lock-tip">성도 기록은 이 브라우저에만 저장됩니다 · PIN은 해시로만 보관</div>
+  </div>
+</div>
 
 <div class="scrim" id="scrim"></div>
 
@@ -723,6 +928,22 @@ function sampleData(){
           {id:'p14', text:'건강검진 결과가 다행히 좋게 나오도록', since:'2026-10-08', answered:true, answeredAt:'2026-10-30', answer:'검진 결과 특이 소견 없음'}
         ]
       }
+    ],
+    /* 쪽지·실시간 대화 — 샘플 대화 (성도가 보낸 기도 요청과 목회자 답장) */
+    messages: [
+      {id:'g1', memberId:'m1', from:'member', kind:'prayer', title:'요즘 밤이 너무 길어요',
+       text:'남편 생각이 나서 잠을 못 자는 날이 많습니다. 혼자 있는 밤을 견딜 수 있도록 기도 부탁드려요.',
+       at:'2026-12-08T21:14:00'},
+      {id:'g2', memberId:'m1', from:'pastor', kind:'note', title:'',
+       text:'보내 주신 마음 잘 받았습니다. 밤에 혼자 계실 때 읽으실 수 있도록 시편 23편 한 구절을 적어 두었습니다. “내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라.” 이번 주에 잠짐 들러 인사드려도 괜찮을까요?',
+       at:'2026-12-08T21:40:00'},
+      {id:'g3', memberId:'m1', from:'member', kind:'note', title:'',
+       text:'목사님, 답장 감사합니다. 목요일 오후면 집에 있습니다.', at:'2026-12-09T08:05:00'},
+      {id:'g4', memberId:'m2', from:'member', kind:'prayer', title:'남편 이직 면접을 앞두고',
+       text:'이번 주 금요일 면접을 봅니다. 떨지 않고 지금까지 준비한 것을 다 보여 줄 수 있도록 기도해 주세요.',
+       at:'2026-12-09T19:32:00'},
+      {id:'g5', memberId:'m4', from:'member', kind:'note', title:'',
+       text:'목사님, 말슴해 주신 하루 10분 큐티 요번 주에는 하루 빠고 계속 하고 있어요.', at:'2026-12-09T22:10:00'}
     ]
   };
 }
@@ -736,6 +957,7 @@ function load(){
     var d = JSON.parse(raw);
     if(!d || !Array.isArray(d.members)) return sampleData();
     d.sender = d.sender || '담임 목사';
+    if(!Array.isArray(d.messages)) d.messages = [];
     return d;
   }catch(e){
     return sampleData();
@@ -743,8 +965,74 @@ function load(){
 }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
-  catch(e){ toast('저장 공간을 쓰지 못했습니다. 브라우저 설정을 확인해 주세요.'); }
+  catch(e){ toast('저장 공간을 쓰지 못했습니다. 브라우저 설정을 확인해 주세요.'); return; }
+  publish('save');
 }
+
+/* =========================================================
+   실시간 동기화 — BroadcastChannel + storage 이벤트
+   같은 브라우저의 두 탭(목회자 ↔ 성도 쪽지)이 새로고침 없이
+   즉시 같은 기록을 보게 한다. 서버는 쓰지 않는다.
+   ========================================================= */
+var CH_NAME = 'simbangnote_live';
+var PING_KEY = 'simbangnote.ping';
+var TAB = uid();
+var bc = null;
+try{
+  if(typeof BroadcastChannel === 'function'){
+    bc = new BroadcastChannel(CH_NAME);
+    bc.onmessage = function(ev){ onRemote(ev.data); };
+  }
+}catch(e){ bc = null; }
+
+function publish(reason){
+  var payload = {type:'sync', tab:TAB, at:Date.now(), reason:reason||''};
+  try{ if(bc) bc.postMessage(payload); }catch(e){}
+  /* file:// 이나 BroadcastChannel 이 없는 브라우저에서도
+     storage 이벤트가 발생하도록 별도 키에 heart-beat를 남긴다. */
+  try{ localStorage.setItem(PING_KEY, JSON.stringify(payload)); }catch(e){}
+}
+
+var remoteTimer = null;
+function onRemote(data){
+  if(data && data.tab === TAB) return;
+  if(remoteTimer) clearTimeout(remoteTimer);
+  remoteTimer = setTimeout(applyRemote, 40);
+}
+function applyRemote(){
+  remoteTimer = null;
+  var beforeChat = openId ? messagesOf(openId).length : 0;
+  var beforeMember = isMemberMode() ? messagesOf(memberId).length : 0;
+  var beforePrayer = openId ? openPrayersById(openId).length : 0;
+  DB = load();
+  render();
+  if(openId) renderDrawer();
+  if(isMemberMode()) renderMember();
+  setTimeout(scrollThreads, 0);
+  flashLive();
+  if(openId){
+    var afterChat = messagesOf(openId).length, afterPrayer = openPrayersById(openId).length;
+    if(afterChat > beforeChat) toast('성도 쪽지에서 새 메시지가 도착했습니다.');
+    else if(afterPrayer > beforePrayer) toast('성도가 보낸 기도 요청이 기도제목에 추가되었습니다.');
+  }
+  if(isMemberMode() && messagesOf(memberId).length > beforeMember) toast('목회자 답장이 도착했습니다.');
+}
+function openPrayersById(id){
+  var m = DB.members.filter(function(x){ return x.id === id; })[0];
+  return m ? openPrayers(m) : [];
+}
+function flashLive(){
+  var chips = [document.getElementById('liveChip'), document.getElementById('mvLive')];
+  chips.forEach(function(c){
+    if(!c) return;
+    c.classList.add('flash');
+    setTimeout(function(){ c.classList.remove('flash'); }, 700);
+  });
+}
+window.addEventListener('storage', function(e){
+  if(!e || !e.key) return;
+  if(e.key === KEY || e.key === PING_KEY) onRemote({tab:'other'});
+});
 
 /* ---------- state ---------- */
 var filter = 'all';
@@ -754,6 +1042,13 @@ var draftTab = 'prayer';
 var draftText = {prayer:'', message:''};
 var draftDirty = false;
 var reviewing = {prayer:false, message:false};
+/* v2 상태 */
+var memberId = null;
+var resumeId = null;
+var mvKind = 'prayer';
+var CHAT_DRAFT = {};          /* 성도별 답장 입력 보관 */
+var CHAT_KIND = {};           /* 다음에 보낼 쪽지 종류 (note / schedule) */
+var VISIT_FORM = {date:'', kind:'', memo:''};
 
 /* ---------- derived ---------- */
 function lastVisit(m){
@@ -858,6 +1153,7 @@ function renderDrawer(){
         '<span class="tag">진행중 '+openPrayers(m).length+'</span><span class="tag">응답 '+answeredPrayers(m).length+'</span>' +
       '</div>' +
     '</div>' +
+    '<button class="icon-btn" id="btnDrawerChat" aria-label="성도 쪽지 창 열기" title="성도 쪽지 화면을 새 창으로 엽니다">↗</button>' +
     '<button class="icon-btn" id="btnClose" aria-label="닫기">✕</button>';
 
   var careHtml = '';
@@ -913,10 +1209,10 @@ function renderDrawer(){
     '<section class="panel">' +
       '<div class="panel-h"><h4><span class="step">2</span>심방 후 3분 기록</h4><span class="aside">기록 '+visits.length+'건</span></div>' +
       '<div class="form-grid two">' +
-        '<div class="field"><label>심방 날짜</label><input type="date" id="visitDate" value="'+todayISO()+'"></div>' +
-        '<div class="field"><label>심방 유형</label><select id="visitKind">'+KINDS.map(function(k){ return '<option>'+k+'</option>'; }).join('')+'</select></div>' +
+        '<div class="field"><label>심방 날짜</label><input type="date" id="visitDate" value="'+(VISIT_FORM.date || todayISO())+'"></div>' +
+        '<div class="field"><label>심방 유형</label><select id="visitKind">'+KINDS.map(function(k){ return '<option'+(k===VISIT_FORM.kind?' selected':'')+'>'+k+'</option>'; }).join('')+'</select></div>' +
       '</div>' +
-      '<div class="field" style="margin-top:8px"><label>나눈 이야기와 기도제목</label><textarea id="visitMemo" placeholder="예: 이사 후 첫 방문. 아이 학교 적응 걱정을 나누심. 다음 주에 다시 연락드리기로 함."></textarea></div>' +
+      '<div class="field" style="margin-top:8px"><label>나눈 이야기와 기도제목</label><textarea id="visitMemo" placeholder="예: 이사 후 첫 방문. 아이 학교 적응 걱정을 나누심. 다음 주에 다시 연락드리기로 함.">'+esc(VISIT_FORM.memo)+'</textarea></div>' +
       '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn primary small" id="btnAddVisit">심방 기록 저장</button></div>' +
       '<div style="margin-top:16px">'+visitsHtml+'</div>' +
     '</section>' +
@@ -939,6 +1235,26 @@ function renderDrawer(){
       '<div style="font-size:11.5px;color:var(--faint);margin-top:8px;line-height:1.6">초안은 성도의 이름·상황·기도제목을 조합해 만든 문장입니다. 그대로 보내지 말고 이 화면에서 직접 다듬은 뒤 사용하세요.</div>' +
     '</section>' +
 
+    '<section class="panel chat-panel" id="chatPanel">' +
+      '<div class="panel-h"><h4><span class="step">4</span>쪽지 · 실시간 심방 대화</h4>' +
+        '<span class="live-chip"><span class="d"></span>실시간</span></div>' +
+      '<div style="font-size:11.5px;color:var(--faint);margin:-2px 0 9px;line-height:1.6">성도가 보낸 기도 요청과 쪽지가 여기에 모입니다. 새로고침 없이 0초 만에 이어집니다.</div>' +
+      '<div class="chat-thread" id="chatThread">' + threadHtml(m, 'pastor') + '</div>' +
+      '<div class="chat-quick">' +
+        '<button class="btn small" id="btnSuggestVisit" type="button">📅 심방 일정 제안</button>' +
+        '<button class="btn small" id="btnAiReply" type="button">✦ AI 위로 답장 초안</button>' +
+        '<button class="btn small" id="btnOpenMemberChat" type="button">↗ 성도 쪽지 창</button>' +
+      '</div>' +
+      '<textarea class="chat-input" id="chatInput" placeholder="성도에게 보낼 답장을 적어 주세요"></textarea>' +
+      '<div class="chat-foot">' +
+        '<span class="chat-hint" id="chatHint">보내면 성도 쪽지 화면에 0초 만에 도착합니다</span>' +
+        '<div style="display:flex;gap:6px">' +
+          '<button class="btn small danger-ghost" id="btnClearChat" type="button">대화 비우기</button>' +
+          '<button class="btn small primary" id="btnSendChat" type="button">답장 보내기</button>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 2px 10px">' +
       '<span style="font-size:11.5px;color:var(--faint)">이 성도의 기록은 이 브라우저에만 있습니다.</span>' +
       '<button class="btn danger-ghost" id="btnDelete">성도 카드 삭제</button>' +
@@ -949,6 +1265,7 @@ function renderDrawer(){
 
 function bindDrawer(m){
   document.getElementById('btnClose').onclick = closeDrawer;
+  document.getElementById('btnDrawerChat').onclick = function(){ openMemberWindow(m.id); };
 
   var toggleBtns = document.querySelectorAll('[data-toggle]');
   Array.prototype.forEach.call(toggleBtns, function(b){
@@ -983,6 +1300,7 @@ function bindDrawer(m){
     if(!memo){ document.getElementById('visitMemo').focus(); toast('나눈 이야기를 한 줄이라도 적어 주세요.'); return; }
     m.visits = m.visits || [];
     m.visits.push({id:uid(), date:date, kind:kind, memo:memo});
+    VISIT_FORM = {date:'', kind:'', memo:''};
     save(); draftText = {prayer:'', message:''}; draftDirty=false; reviewing={prayer:false,message:false};
     renderDrawer(); render();
     toast('심방 기록을 저장했습니다.');
@@ -1023,6 +1341,47 @@ function bindDrawer(m){
     pill.textContent = e.target.checked ? '✓ 목회자 검토 완료' : '✦ AI 초안 · 검토 필요';
   };
 
+  /* ---- 심방 기록 입력값 유지 (원격 동기화로 다시 그려도 지우지 않는다) ---- */
+  var vd = document.getElementById('visitDate'), vk = document.getElementById('visitKind'), vm = document.getElementById('visitMemo');
+  vd.onchange = function(){ VISIT_FORM.date = vd.value; };
+  vk.onchange = function(){ VISIT_FORM.kind = vk.value; };
+  vm.oninput = function(){ VISIT_FORM.memo = vm.value; };
+
+  /* ---- 쪽지 · 실시간 심방 대화 ---- */
+  var chatInput = document.getElementById('chatInput');
+  if(typeof CHAT_DRAFT[m.id] !== 'string') CHAT_DRAFT[m.id] = '';
+  chatInput.value = CHAT_DRAFT[m.id];
+  chatInput.oninput = function(){ CHAT_DRAFT[m.id] = chatInput.value; };
+  chatInput.onkeydown = function(e){
+    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); document.getElementById('btnSendChat').click(); }
+  };
+  var hint = document.getElementById('chatHint');
+  function setQuick(kind, draft){
+    CHAT_KIND[m.id] = kind;
+    chatInput.value = draft;
+    CHAT_DRAFT[m.id] = draft;
+    hint.textContent = kind === 'schedule' ? '📅 심방 일정 제안으로 보내집니다 · 고쳐서 보내세요' : '✦ AI 초안 · 고친 뒤 보내세요';
+    chatInput.focus();
+  }
+  document.getElementById('btnSuggestVisit').onclick = function(){ setQuick('schedule', scheduleDraft(m)); };
+  document.getElementById('btnAiReply').onclick = function(){ setQuick('note', composeReplyDraft(m)); };
+  document.getElementById('btnOpenMemberChat').onclick = function(){ openMemberWindow(m.id); };
+  document.getElementById('btnSendChat').onclick = function(){
+    var t = chatInput.value.trim();
+    if(!t){ chatInput.focus(); toast('보낼 답장을 적어 주세요.'); return; }
+    var kind = CHAT_KIND[m.id] || 'note';
+    sendMessage(m, 'pastor', kind, '', t);
+    CHAT_DRAFT[m.id] = ''; CHAT_KIND[m.id] = 'note';
+    refreshAll();
+    toast(kind === 'schedule' ? '심방 일정을 제안했습니다.' : '답장을 보냈습니다.');
+  };
+  document.getElementById('btnClearChat').onclick = function(){
+    var n = messagesOf(m.id).length;
+    confirmModal('대화를 비울까요?', esc(m.name + ' ' + m.honorific) + '님과 주고받은 쪽지 ' + n + '건이 이 브라우저에서 즉시 삭제됩니다. 기도제목 목록은 그대로 남습니다. 되돌릴 수 없습니다.', '비우기', function(){
+      clearMessages(m.id);
+    });
+  };
+
   document.getElementById('btnDelete').onclick = function(){
     confirmModal('성도 카드를 삭제할까요?', esc(m.name+' '+m.honorific)+'의 심방 기록과 기도제목이 이 브라우저에서 모두 사라집니다. 되돌릴 수 없습니다.', '삭제', function(){
       DB.members = DB.members.filter(function(x){ return x.id !== m.id; });
@@ -1038,10 +1397,12 @@ function ensureDraft(m, force){
 }
 function openDrawer(id){
   openId = id;
+  VISIT_FORM = {date:'', kind:'', memo:''};
   draftTab = 'prayer'; draftText = {prayer:'',message:''}; reviewing = {prayer:false,message:false};
   var m = DB.members.filter(function(x){ return x.id === id; })[0];
   if(m) ensureDraft(m, true);
   renderDrawer();
+  document.body.classList.add('drawer-open');
   document.getElementById('drawer').classList.add('show');
   document.getElementById('drawer').setAttribute('aria-hidden','false');
   document.getElementById('scrim').classList.add('show');
@@ -1049,6 +1410,7 @@ function openDrawer(id){
 }
 function closeDrawer(){
   openId = null;
+  document.body.classList.remove('drawer-open');
   document.getElementById('drawer').classList.remove('show');
   document.getElementById('drawer').setAttribute('aria-hidden','true');
   document.getElementById('scrim').classList.remove('show');
@@ -1241,6 +1603,350 @@ function addModal(){
   };
 }
 
+/* =========================================================
+   v2 — 쪽지·실시간 심방 대화
+   - 성도가 보낸 기도 요청·쪽지와 목회자 답장을 한 흐름으로 쌓는다.
+   - 보내는 즉시 save() → BroadcastChannel + storage 로 다른 탭에 전달.
+   ========================================================= */
+var MSG_KIND = {prayer:'기도 요청', note:'쪽지', schedule:'심방 일정'};
+
+function messagesOf(id){
+  return (DB.messages || []).filter(function(x){ return x.memberId === id; })
+    .sort(function(a, b){ var x = a.at || '', y = b.at || ''; return x < y ? -1 : (x > y ? 1 : 0); });
+}
+function fmtTime(iso){
+  if(!iso) return '';
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  var h = d.getHours(), m = d.getMinutes();
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
+function threadHtml(m, viewer){
+  var list = messagesOf(m.id);
+  if(!list.length){
+    return '<div class="chat-empty">아직 주고받은 쪽지가 없습니다.<br>상단의 <b>성도 쪽지 체험</b>에서 기도 요청을 보내 보세요.</div>';
+  }
+  return list.map(function(x){
+    var mine = (x.from === viewer);
+    var who = (x.from === 'member') ? (m.name + ' ' + m.honorific) : (DB.sender || '담임 목사');
+    var tag = MSG_KIND[x.kind] ? '<span class="b-tag">' + MSG_KIND[x.kind] + '</span>' : '';
+    var body = '';
+    if(x.title) body += '<div class="b-title">' + esc(x.title) + '</div>';
+    if(x.text) body += '<div class="b-text">' + esc(x.text) + '</div>';
+    var note = '';
+    if(x.kind === 'prayer' && x.from === 'member') note = '<div class="b-note">✓ 기도제목 목록에 자동 추가</div>';
+    if(x.kind === 'schedule') note = '<div class="b-note">📅 심방 일정 제안</div>';
+    return '<div class="msg ' + (mine ? 'mine' : 'theirs') + '">' +
+      '<div class="msg-who">' + esc(who) + ' · ' + fmtTime(x.at) + '</div>' +
+      '<div class="bubble">' + tag + body + note + '</div>' +
+    '</div>';
+  }).join('');
+}
+function scrollThreads(){
+  ['chatThread', 'mvThread'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.scrollTop = el.scrollHeight;
+  });
+}
+function sendMessage(m, from, kind, title, text){
+  DB.messages = DB.messages || [];
+  var msg = {id:uid(), memberId:m.id, from:from, kind:kind || 'note',
+             title:title || '', text:text || '', at:new Date().toISOString()};
+  if(kind === 'prayer' && from === 'member'){
+    var pid = uid();
+    var ptext = title ? (text ? title + ' — ' + text : title) : (text || '기도 요청');
+    m.prayers = m.prayers || [];
+    m.prayers.unshift({id:pid, text:ptext, since:todayISO(), answered:false, via:'쪽지'});
+    msg.prayerId = pid;
+  }
+  DB.messages.push(msg);
+  save();
+  return msg;
+}
+function clearMessages(id){
+  var n = messagesOf(id).length;
+  DB.messages = (DB.messages || []).filter(function(x){ return x.memberId !== id; });
+  save();
+  refreshAll();
+  toast('대화 ' + n + '건을 비웠습니다. 기도제목 목록은 그대로 남아 있습니다.');
+}
+function refreshAll(){
+  render();
+  if(openId) renderDrawer();
+  if(isMemberMode()) renderMember();
+  setTimeout(scrollThreads, 0);
+}
+function composeReplyDraft(m){
+  var who = honorificOf(m);
+  var msgs = messagesOf(m.id);
+  var last = null;
+  for(var i = msgs.length - 1; i >= 0; i--){
+    if(msgs[i].from === 'member'){ last = msgs[i]; break; }
+  }
+  var op = openPrayers(m);
+  var subject = last ? (last.title || last.text) : (op[0] ? op[0].text : '');
+  var lines = [];
+  lines.push(who + '님, 보내 주신 마음 잘 읽었습니다.');
+  if(subject){
+    lines.push('‘' + subject + '’ — 혼자 안고 계시지 않도록 오늘도 주님 앞에 함께 올려드립니다.');
+  }
+  lines.push(situationSentence(m) || '주님의 위로가 지금 계신 자리에 머물기를 기도합니다.');
+  var vs = verse(m);
+  lines.push('“' + vs.text + '” (' + vs.ref + ')');
+  lines.push('편하실 때 잠깐 안부 여쭙고 싶습니다. ' + (DB.sender || '담임 목사') + ' 드림');
+  return lines.join('\n\n');
+}
+function scheduleDraft(m){
+  var who = honorificOf(m);
+  return who + '님, 이번 주 목요일 오후나 금요일 오전에 잠깐 들러 인사드려도 괜찮으실까요?\n' +
+    '편하신 날과 시간을 알려 주시면 그때에 맞추겠습니다. 오래 머무르지 않고 20분 정도만 인사드리려 합니다.\n\n' +
+    (DB.sender || '담임 목사') + ' 드림';
+}
+
+/* ---------- 성도 쪽지 화면 (?mode=member&id=...) ---------- */
+function memberUrlFor(id){
+  var base = location.href.split('#')[0].split('?')[0];
+  return base + '?mode=member&id=' + encodeURIComponent(id);
+}
+function openMemberWindow(id){
+  var mid = id || openId || (isMemberMode() ? memberId : null) || (DB.members[0] && DB.members[0].id);
+  if(!mid){ toast('성도 카드를 먼저 만들어 주세요.'); return; }
+  var w = null;
+  try{ w = window.open(memberUrlFor(mid), '_blank'); }catch(e){}
+  if(!w) toast('브라우저가 새 창을 막았습니다. 팝업을 허용해 주세요.');
+  else toast('새 창에서 성도 쪽지 화면을 열었습니다.');
+}
+function isMemberMode(){ return document.body.classList.contains('member-mode'); }
+function enterMemberMode(id){
+  var mid = id;
+  var found = DB.members.some(function(x){ return x.id === mid; });
+  if(!mid || !found) mid = (DB.members[0] && DB.members[0].id) || null;
+  if(!mid){ toast('성도 카드가 아직 없습니다.'); return; }
+  memberId = mid;
+  if(openId){ resumeId = openId; closeDrawer(); }
+  document.body.classList.add('member-mode');
+  document.getElementById('memberView').hidden = false;
+  setUrlMode(true);
+  syncModeSwitch();
+  renderMember();
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function exitMemberMode(){
+  document.body.classList.remove('member-mode');
+  document.getElementById('memberView').hidden = true;
+  setUrlMode(false);
+  syncModeSwitch();
+  render();
+  var rid = memberId || resumeId;
+  resumeId = null;
+  if(rid && DB.members.some(function(x){ return x.id === rid; })) openDrawer(rid);
+}
+function syncModeSwitch(){
+  var mp = document.getElementById('modePastor'), mm = document.getElementById('modeMember');
+  if(!mp || !mm) return;
+  var on = isMemberMode();
+  mp.classList.toggle('on', !on);
+  mm.classList.toggle('on', on);
+  document.title = on ? '심방노트 — 성도 쪽지' : '심방노트 (SimbangNote) — 목회 심방 기록 도우미';
+}
+function setUrlMode(on){
+  try{
+    if(!/^https?:$/.test(location.protocol)) return;
+    var u = new URL(location.href);
+    if(on){ u.searchParams.set('mode', 'member'); u.searchParams.set('id', memberId); }
+    else { u.searchParams.delete('mode'); u.searchParams.delete('id'); }
+    history.replaceState(null, '', u.pathname + u.search);
+  }catch(e){}
+}
+function renderMember(){
+  var m = DB.members.filter(function(x){ return x.id === memberId; })[0];
+  var th = document.getElementById('mvThread');
+  if(!m){
+    if(th) th.innerHTML = '<div class="chat-empty">성도 카드가 없습니다. 목회자 보기에서 카드를 먼저 만들어 주세요.</div>';
+    return;
+  }
+  var initial = m.name.replace(/[○\s]/g, '').slice(0, 1) || m.name.slice(0, 1);
+  document.getElementById('mvAvatar').textContent = initial;
+  document.getElementById('mvName').textContent = m.name + ' ' + m.honorific;
+  document.getElementById('mvMeta').textContent = (DB.sender || '담임 목사') + ' · ' + m.district + ' · 이 브라우저에만 저장';
+  th.innerHTML = threadHtml(m, 'member');
+  var op = openPrayers(m);
+  document.getElementById('mvPrayerCount').textContent = String(op.length);
+  document.getElementById('mvPrayerList').innerHTML = op.length ? op.slice(0, 8).map(function(p){
+    return '<li><span style="flex:1">' + esc(p.text) + '</span><span>' + fmtDate(p.since) + '부터</span></li>';
+  }).join('') : '<li class="none">아직 등록된 기도제목이 없습니다. 위에서 첫 기도 요청을 보내 보세요.</li>';
+  setTimeout(function(){ if(th) th.scrollTop = th.scrollHeight; }, 0);
+}
+
+/* =========================================================
+   화면 가리기 (프라이버시 블러)
+   ========================================================= */
+function setBlur(on, silent){
+  document.body.classList.toggle('privacy-blur', !!on);
+  document.getElementById('privacyVeil').hidden = !on;
+  var b = document.getElementById('btnBlur');
+  if(b) b.classList.toggle('on', !!on);
+  if(!silent) toast(on ? '화면을 가렸습니다. 눌러서 해제할 수 있습니다.' : '화면 가리기를 해제했습니다.');
+}
+function requestReveal(){
+  if(hasPin()) showLock('reveal');
+  else setBlur(false);
+}
+
+/* =========================================================
+   4자리 PIN 잠금 (해시만 저장 · 기본은 잠금 해제)
+   ========================================================= */
+var SEC_KEY = 'simbangnote.security';
+var LOCK_KEY = 'simbangnote.locked';
+
+function secGet(){
+  try{ var raw = localStorage.getItem(SEC_KEY); if(!raw) return {}; var o = JSON.parse(raw); return (o && typeof o === 'object') ? o : {}; }
+  catch(e){ return {}; }
+}
+function secSet(o){
+  try{ if(o && o.pinHash) localStorage.setItem(SEC_KEY, JSON.stringify(o)); else localStorage.removeItem(SEC_KEY); }
+  catch(e){ toast('브라우저 저장 공간을 쓰지 못했습니다.'); }
+}
+function hashPin(pin, salt){
+  var str = String(salt) + '|' + String(pin) + '|simbangnote';
+  var h1 = 0x811c9dc5, h2 = 0x1000193;
+  for(var i = 0; i < str.length; i++){
+    var c = str.charCodeAt(i);
+    h1 = (h1 ^ c) >>> 0; h1 = ((h1 * 16777619) >>> 0);
+    h2 = ((h2 * 31) + c) >>> 0;
+  }
+  return ('0000000' + h1.toString(16)).slice(-8) + ('0000000' + h2.toString(16)).slice(-8);
+}
+function hasPin(){ var s = secGet(); return !!(s && s.pinHash); }
+function checkPin(pin){ var s = secGet(); return !!(s && s.pinHash) && hashPin(pin, s.salt) === s.pinHash; }
+function isLocked(){ try{ return localStorage.getItem(LOCK_KEY) === '1'; }catch(e){ return false; } }
+
+var lockBuf = '', lockPurpose = 'app', lockAfter = null;
+function showLock(purpose, after){
+  lockPurpose = purpose || 'app';
+  lockAfter = after || null;
+  lockBuf = '';
+  var scr = document.getElementById('lockScreen');
+  scr.hidden = false;
+  document.getElementById('lockSub').textContent = lockPurpose === 'reveal'
+    ? '화면 가리기를 해제하려면 PIN 4자리를 입력하세요'
+    : '4자리 PIN을 입력해 주세요';
+  document.getElementById('lockCancel').hidden = (lockPurpose !== 'reveal');
+  document.getElementById('pinErr').textContent = '';
+  renderDots();
+}
+function hideLock(){
+  document.getElementById('lockScreen').hidden = true;
+  document.getElementById('pinErr').textContent = '';
+  document.getElementById('pinDots').classList.remove('err');
+  lockBuf = '';
+  renderDots();
+}
+function renderDots(){
+  var dots = document.querySelectorAll('#pinDots i');
+  for(var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i < lockBuf.length);
+}
+function pinPress(k){
+  if(k === 'del'){ lockBuf = lockBuf.slice(0, -1); renderDots(); return; }
+  if(k === 'ok'){ submitPin(); return; }
+  if(!/^\d$/.test(k)) return;
+  if(lockBuf.length >= 4) return;
+  lockBuf += k;
+  renderDots();
+  if(lockBuf.length === 4) setTimeout(submitPin, 140);
+}
+function submitPin(){
+  if(!hasPin()){ hideLock(); return; }
+  if(checkPin(lockBuf)){
+    var purpose = lockPurpose, cb = lockAfter;
+    hideLock();
+    if(purpose === 'app'){ unlockApp(); }
+    else { setBlur(false, true); toast('화면 가리기를 해제했습니다.'); }
+    if(cb) cb();
+  }else{
+    document.getElementById('pinDots').classList.add('err');
+    document.getElementById('pinErr').textContent = 'PIN이 맞지 않습니다. 다시 입력해 주세요.';
+    lockBuf = '';
+    setTimeout(function(){ renderDots(); document.getElementById('pinDots').classList.remove('err'); }, 500);
+  }
+}
+function lockApp(){
+  if(!hasPin()){ toast('먼저 4자리 PIN을 설정해 주세요.'); securityModal(); return; }
+  setBlur(false, true);
+  try{ localStorage.setItem(LOCK_KEY, '1'); }catch(e){}
+  showLock('app');
+}
+function unlockApp(){
+  try{ localStorage.removeItem(LOCK_KEY); }catch(e){}
+  toast('잠금을 해제했습니다.');
+}
+
+function securityModal(){
+  var modal = document.getElementById('modal');
+  var s = secGet();
+  var has = !!s.pinHash;
+  modal.innerHTML = '<div class="modal-card">' +
+    '<h3>보안 · 개인정보 보호</h3>' +
+    '<p class="sub">성도 이름·메모·대화는 이 브라우저에만 있고, 화면 가리기와 PIN 잠금으로 한 번 더 지킵니다.</p>' +
+    '<div class="sec-row"><div class="sec-txt"><b>4자리 PIN 잠금</b><span>' +
+      (has ? '켜짐 · 앱을 열 때 PIN을 확인합니다' : '꺼짐 · 지금은 누구나 열 수 있습니다') +
+      '</span></div><span class="badge ' + (has ? 'ok' : '') + '">' + (has ? '켜짐' : '꺼짐') + '</span></div>' +
+    '<div class="form-grid two" style="margin-top:10px">' +
+      (has ? '<div class="field"><label>현재 PIN</label><input id="pinOld" inputmode="numeric" maxlength="4" placeholder="4자리" autocomplete="off"></div>' : '') +
+      '<div class="field"><label>' + (has ? '새 PIN' : 'PIN') + ' (4자리 숫자)</label><input id="pinNew" inputmode="numeric" maxlength="4" placeholder="예: 1234" autocomplete="off"></div>' +
+      '<div class="field"><label>한 번 더</label><input id="pinNew2" inputmode="numeric" maxlength="4" placeholder="같은 숫자" autocomplete="off"></div>' +
+    '</div>' +
+    '<div class="sec-actions">' +
+      '<button class="btn small primary" id="btnPinSave" type="button">' + (has ? 'PIN 변경' : 'PIN 설정') + '</button>' +
+      (has ? '<button class="btn small" id="btnPinOff" type="button">PIN 해제</button>' : '') +
+    '</div>' +
+    '<div class="sec-divider"></div>' +
+    '<div class="sec-row"><div class="sec-txt"><b>화면 가리기</b><span>이름·메모·대화를 즉시 흐리게 (클릭 또는 PIN으로 해제)</span></div>' +
+      '<button class="btn small" id="btnBlurNow" type="button">지금 가리기</button></div>' +
+    (has ? '<div class="sec-row"><div class="sec-txt"><b>지금 잠그기</b><span>앱 전체를 잠금 화면으로 바꿉니다</span></div>' +
+      '<button class="btn small" id="btnLockNow" type="button">잠그기</button></div>' : '') +
+    '<div class="sec-note">PIN은 해시로만 저장되고 서버로 보내지 않습니다. 잊으면 브라우저 저장 데이터를 지워야 하므로 기억할 수 있는 숫자로 정해 주세요.</div>' +
+    '<div class="modal-actions"><button class="btn small" id="mClose" type="button">닫기</button></div>' +
+  '</div>';
+  modal.classList.add('show');
+
+  Array.prototype.forEach.call(modal.querySelectorAll('input[inputmode="numeric"]'), function(inp){
+    inp.oninput = function(){ this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4); };
+  });
+  document.getElementById('mClose').onclick = function(){ modal.classList.remove('show'); };
+
+  document.getElementById('btnPinSave').onclick = function(){
+    if(has){
+      var oldPin = document.getElementById('pinOld').value;
+      if(!checkPin(oldPin)){ toast('현재 PIN이 맞지 않습니다.'); return; }
+    }
+    var n1 = document.getElementById('pinNew').value;
+    var n2 = document.getElementById('pinNew2').value;
+    if(!/^\d{4}$/.test(n1)){ toast('PIN은 숫자 4자리로 정해 주세요.'); return; }
+    if(n1 !== n2){ toast('두 번 입력한 PIN이 다릅니다.'); return; }
+    var salt = uid() + String(Date.now());
+    secSet({pinHash:hashPin(n1, salt), salt:salt, setAt:todayISO()});
+    try{ localStorage.removeItem(LOCK_KEY); }catch(e){}
+    toast('PIN을 ' + (has ? '변경' : '설정') + '했습니다. 필요할 때 ‘지금 잠그기’로 앱을 잠글 수 있습니다.');
+    securityModal();
+  };
+  var off = document.getElementById('btnPinOff');
+  if(off) off.onclick = function(){
+    var oldPin = document.getElementById('pinOld').value;
+    if(!checkPin(oldPin)){ toast('현재 PIN을 입력해 주세요.'); return; }
+    secSet({});
+    try{ localStorage.removeItem(LOCK_KEY); }catch(e){}
+    toast('PIN 잠금을 해제했습니다. 지금은 누구나 열 수 있습니다.');
+    securityModal();
+  };
+  document.getElementById('btnBlurNow').onclick = function(){
+    modal.classList.remove('show');
+    setBlur(true);
+  };
+  var lk = document.getElementById('btnLockNow');
+  if(lk) lk.onclick = function(){ modal.classList.remove('show'); lockApp(); };
+}
+
 /* ---------- import / export ---------- */
 function exportJSON(){
   var blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
@@ -1300,9 +2006,92 @@ document.getElementById('fileImport').onchange = function(e){
 };
 document.getElementById('btnSample').onclick = function(){
   confirmModal('샘플 데이터로 되돌릴까요?', '지금 이 브라우저에 있는 기록이 모두 지워지고 처음의 예시 5명으로 바뀝니다. 필요하면 먼저 JSON으로 내보내 두세요.', '되돌리기', function(){
-    DB = sampleData(); save(); render(); toast('샘플 데이터로 되돌렸습니다.');
+    DB = sampleData(); save(); render();
+    if(openId) renderDrawer();
+    if(isMemberMode()) renderMember();
+    toast('샘플 데이터로 되돌렸습니다.');
   });
 };
+
+/* ---------- v2 바인딩: 보기 전환 · 보안 · 화면 가리기 ---------- */
+document.getElementById('modePastor').onclick = function(){
+  if(isMemberMode()) exitMemberMode(); else toast('이미 목회자 보기입니다.');
+};
+document.getElementById('modeMember').onclick = function(){
+  if(!isMemberMode()) enterMemberMode(openId || null);
+};
+document.getElementById('btnBlur').onclick = function(){ setBlur(true); };
+document.getElementById('btnSecurity').onclick = securityModal;
+document.getElementById('btnNewWindow').onclick = function(){ openMemberWindow(null); };
+document.getElementById('pvReveal').onclick = function(ev){ if(ev) ev.stopPropagation(); requestReveal(); };
+document.getElementById('privacyVeil').onclick = function(ev){
+  if(ev.target === this || ev.target.closest('.pv-card') === null) requestReveal();
+};
+
+document.getElementById('keypad').addEventListener('click', function(e){
+  var b = e.target.closest('[data-key]');
+  if(!b) return;
+  pinPress(b.getAttribute('data-key'));
+});
+document.getElementById('lockCancel').onclick = function(){ hideLock(); };
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && !document.getElementById('lockScreen').hidden && lockPurpose === 'reveal') hideLock();
+});
+
+/* ---------- v2 바인딩: 성도 쪽지 화면 ---------- */
+Array.prototype.forEach.call(document.querySelectorAll('[data-mkind]'), function(b){
+  b.onclick = function(){
+    mvKind = b.getAttribute('data-mkind');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mkind]'), function(x){ x.classList.toggle('on', x === b); });
+    document.getElementById('mvTitle').placeholder = mvKind === 'prayer' ? '제목 (예: 아버지 수술을 위해)' : '제목 (선택)';
+    document.getElementById('mvSend').textContent = mvKind === 'prayer' ? '기도 요청 보내기' : '쪽지 보내기';
+    document.getElementById('mvHint').textContent = mvKind === 'prayer'
+      ? '보내면 목회자의 기도제목 목록에 바로 추가됩니다'
+      : '보내면 목회자 화면에 0초 만에 도착합니다';
+  };
+});
+document.getElementById('mvSend').onclick = function(){
+  var m = DB.members.filter(function(x){ return x.id === memberId; })[0];
+  if(!m){ toast('성도 카드를 먼저 만들어 주세요.'); return; }
+  var title = document.getElementById('mvTitle').value.trim();
+  var body = document.getElementById('mvBody').value.trim();
+  if(!title && !body){ document.getElementById('mvTitle').focus(); toast('보낼 내용을 한 줄이라도 적어 주세요.'); return; }
+  sendMessage(m, 'member', mvKind, title, body);
+  document.getElementById('mvTitle').value = '';
+  document.getElementById('mvBody').value = '';
+  refreshAll();
+  toast(mvKind === 'prayer' ? '기도 요청을 보냈습니다. 목회자의 기도제목에 바로 추가되었습니다.' : '쪽지를 보냈습니다.');
+};
+document.getElementById('mvTitle').onkeydown = function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); document.getElementById('mvBody').focus(); }
+};
+document.getElementById('mvClear').onclick = function(){
+  var m = DB.members.filter(function(x){ return x.id === memberId; })[0];
+  if(!m) return;
+  var n = messagesOf(m.id).length;
+  confirmModal('대화를 비울까요?', esc(m.name + ' ' + m.honorific) + '님과 주고받은 쪽지 ' + n + '건이 이 브라우저에서 즉시 삭제됩니다. 보낸 기도제목 목록은 그대로 남습니다. 되돌릴 수 없습니다.', '비우기', function(){
+    clearMessages(m.id);
+  });
+};
+
+/* ---------- 시작: PIN 잠금 · URL 모드 ---------- */
+function syncTopbarHeight(){
+  var bar = document.querySelector('.topbar');
+  if(!bar) return;
+  document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+}
+window.addEventListener('resize', syncTopbarHeight);
+window.addEventListener('load', syncTopbarHeight);
+
+(function start(){
+  syncTopbarHeight();
+  if(hasPin() && isLocked()) showLock('app');
+  var q = null;
+  try{ q = new URLSearchParams(location.search); }catch(e){}
+  if(q && q.get('mode') === 'member'){
+    enterMemberMode(q.get('id'));
+  }
+})();
 
 render();
 })();
