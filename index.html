@@ -995,6 +995,17 @@ body[data-typefont="large"] .stat .v{font-size:20px}
 .bk.on{background:var(--primary-soft);border-color:var(--primary-line)}
 .bk.on .nm{color:var(--primary-dark)}
 .bk.on .ck{color:var(--ok)}
+.bk.part{background:#FBF5E8;border-color:#E2C792}
+.bk.part .nm{color:#8A611F}
+.bk.part .ck{color:#C99342}
+.bible-ch-box{border:1px solid var(--primary-line);background:#F8FBF9;border-radius:12px;padding:12px;margin-bottom:10px}
+.bible-ch-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bible-ch-head b{font-size:14px;color:var(--primary-dark)}
+.bible-ch-actions{display:flex;gap:5px;flex-wrap:wrap}
+.bible-ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;max-height:34vh;overflow-y:auto;padding-right:2px}
+.ch-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 2px;font-size:11.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;text-align:center}
+.ch-btn:hover{border-color:var(--primary-line)}
+.ch-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .bible-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;
   margin-top:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
 .bible-foot b{color:#8A611F}
@@ -1091,6 +1102,39 @@ body[data-typefont="large"] .stat .v{font-size:20px}
   .mh-avatars .av.sub{width:32px;height:32px}
   .credit-panel .panel-h .aside{font-size:10.5px}
   .coupon{width:100%}
+}
+/* v8: 플로팅 CCM Jazz & 스노우 BGM 플레이어 */
+.bgm-dock{
+  position:fixed; bottom:20px; right:20px; z-index:45;
+  display:flex; align-items:center; gap:6px;
+  background:rgba(24, 34, 29, 0.90); color:#f5f3ef;
+  border:1px solid rgba(230, 194, 128, 0.45);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  padding:7px 12px 7px 14px; border-radius:999px;
+  box-shadow:0 10px 28px rgba(0, 0, 0, 0.28);
+}
+.bgm-player{
+  display:flex; align-items:center; gap:10px;
+  background:transparent; border:0; color:#f5f3ef;
+  cursor:pointer; padding:3px 2px; font-family:inherit;
+}
+.bgm-player .equalizer{display:flex; align-items:flex-end; gap:2.5px; height:15px; width:17px}
+.bgm-player .bar{width:3px; height:4px; background:#e6c280; border-radius:2px; transition:height .2s ease}
+.bgm-player.playing .bar:nth-child(1){animation:bgmEq .9s infinite ease-in-out}
+.bgm-player.playing .bar:nth-child(2){animation:bgmEq .6s infinite ease-in-out .2s}
+.bgm-player.playing .bar:nth-child(3){animation:bgmEq 1.1s infinite ease-in-out .1s}
+.bgm-player.playing .bar:nth-child(4){animation:bgmEq .75s infinite ease-in-out .3s}
+@keyframes bgmEq{0%,100%{height:4px} 50%{height:15px}}
+.bgm-label{font-size:12px; letter-spacing:.02em; color:#e6c280; font-weight:600; white-space:nowrap}
+.bgm-track-btn{
+  background:rgba(255,255,255,0.1); border:1px solid rgba(230,194,128,0.3);
+  color:#f5f3ef; border-radius:999px; padding:3px 8px; font-size:11px;
+  cursor:pointer; font-family:inherit; white-space:nowrap;
+}
+.bgm-track-btn:hover{border-color:#e6c280; color:#e6c280}
+@media (max-width:640px){
+  .bgm-dock{bottom:12px; right:12px; padding:6px 10px 6px 12px}
+  .bgm-label{font-size:11.5px}
 }
 </style>
 </head>
@@ -2438,26 +2482,68 @@ var BIBLE = [
   ['요한삼서',1],['유다서',1],['요한계시록',22]
 ];
 var BIBLE_CH = BIBLE.reduce(function(n, b){ return n + b[1]; }, 0);
-var bibleMemberId = null, bibleTab = 'all';
+var bibleMemberId = null, bibleTab = 'all', bibleBookName = '';
+function bibleTotalCh(name){
+  for(var i = 0; i < BIBLE.length; i++){ if(BIBLE[i][0] === name) return BIBLE[i][1]; }
+  return 0;
+}
 function bibleOf(m){
-  if(!m.bible || typeof m.bible !== 'object') m.bible = {done:{}};
+  if(!m.bible || typeof m.bible !== 'object') m.bible = {done:{}, ch:{}};
   if(!m.bible.done || typeof m.bible.done !== 'object') m.bible.done = {};
+  if(!m.bible.ch || typeof m.bible.ch !== 'object') m.bible.ch = {};
   return m.bible;
 }
+function bibleBookReadCount(b, name, total){
+  if(b.done[name]) return total;
+  var mp = b.ch[name];
+  if(!mp || typeof mp !== 'object') return 0;
+  var cnt = 0;
+  for(var c = 1; c <= total; c++){ if(mp[c]) cnt++; }
+  return cnt;
+}
 function bibleStats(m){
-  var done = bibleOf(m).done, books = 0, ch = 0;
-  for(var i = 0; i < BIBLE.length; i++){ if(done[BIBLE[i][0]]){ books++; ch += BIBLE[i][1]; } }
-  return {books:books, chapters:ch, pct: Math.round(books / 66 * 100), chPct: Math.round(ch / BIBLE_CH * 100)};
+  var b = bibleOf(m), books = 0, ch = 0;
+  for(var i = 0; i < BIBLE.length; i++){
+    var name = BIBLE[i][0], tot = BIBLE[i][1];
+    var rc = bibleBookReadCount(b, name, tot);
+    if(b.done[name] || rc >= tot) books++;
+    ch += rc;
+  }
+  return {books:books, chapters:ch, pct: Math.round(ch / BIBLE_CH * 100), chPct: Math.round(ch / BIBLE_CH * 100)};
 }
 function bibleModalHtml(m, tab){
-  var st = bibleStats(m), done = bibleOf(m).done;
+  var bObj = bibleOf(m), st = bibleStats(m);
+  var chHtml = '';
+  if(bibleBookName){
+    var tot = bibleTotalCh(bibleBookName);
+    if(tot > 0){
+      var isFull = !!bObj.done[bibleBookName];
+      var mp = bObj.ch[bibleBookName] || {};
+      var btns = [];
+      for(var c = 1; c <= tot; c++){
+        var on = isFull || !!mp[c];
+        btns.push('<button type="button" class="ch-btn' + (on ? ' on' : '') + '" data-bch="' + c + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + c + '장</button>');
+      }
+      var readCnt = bibleBookReadCount(bObj, bibleBookName, tot);
+      chHtml = '<div class="bible-ch-box">' +
+        '<div class="bible-ch-head">' +
+          '<b>📖 ' + esc(bibleBookName) + ' (' + readCnt + ' / ' + tot + '장)</b>' +
+          '<div class="bible-ch-actions">' +
+            '<button type="button" class="btn small" data-bk-all="' + esc(bibleBookName) + '">' + (isFull ? '전체 해제' : '전체 완독 ✓') + '</button>' +
+            '<button type="button" class="btn small ghost" data-bk-back>목록으로</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bible-ch-grid">' + btns.join('') + '</div>' +
+      '</div>';
+    }
+  }
   var list = [];
   for(var i = 0; i < BIBLE.length; i++){
     if(tab === 'ot' && i >= 39) continue;
     if(tab === 'nt' && i < 39) continue;
-    var b = BIBLE[i], on = !!done[b[0]];
-    list.push('<button type="button" class="bk' + (on ? ' on' : '') + '" data-bk="' + esc(b[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '<span class="nm">' + esc(b[0]) + '</span><span class="ch">' + b[1] + '장</span><span class="ck">✓</span></button>');
+    var b = BIBLE[i], rc = bibleBookReadCount(bObj, b[0], b[1]), on = rc >= b[1], part = !on && rc > 0;
+    list.push('<button type="button" class="bk' + (on ? ' on' : (part ? ' part' : '')) + '" data-bk="' + esc(b[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      '<span class="nm">' + esc(b[0]) + '</span><span class="ch">' + rc + '/' + b[1] + '장</span><span class="ck">' + (on ? '✓' : (part ? '●' : '○')) + '</span></button>');
   }
   return '<div class="modal-card bible-card">' +
     '<div class="bible-head"><div><h3>📖 성경일독표</h3>' +
@@ -2470,8 +2556,9 @@ function bibleModalHtml(m, tab){
         return '<button type="button" data-btab="' + k + '"' + (tab === k ? ' class="on"' : '') + '>' + label + '</button>';
       }).join('') +
     '</div>' +
-    '<div class="bible-grid">' + list.join('') + '</div>' +
-    '<div class="bible-foot"><span>권을 완독 체크할 때마다 도전 크레딧 <b>+5</b> · 지금 ' + creditsOf(m) + ' / ' + CREDIT_GOAL + '</span>' +
+    chHtml +
+    (chHtml ? '' : '<div class="bible-grid">' + list.join('') + '</div>') +
+    '<div class="bible-foot"><span>각 권을 눌러 장 단위로 체크할 수 있어요 · 1권 완독 시 크레딧 <b>+5</b> (' + creditsOf(m) + '/' + CREDIT_GOAL + ')</span>' +
       '<button class="btn small" type="button" data-bclose>닫기</button></div>' +
   '</div>';
 }
@@ -2487,14 +2574,56 @@ function openBible(id){
   if(!m){ toast('성도 카드를 먼저 만들어 주세요.'); return; }
   bibleMemberId = m.id;
   bibleTab = 'all';
+  bibleBookName = '';
   paintBible('all');
 }
 function toggleBibleBook(name){
   var m = DB.members.filter(function(x){ return x.id === bibleMemberId; })[0];
   if(!m) return;
-  var b = bibleOf(m);
-  if(b.done[name]){ delete b.done[name]; addCredits(m, -5, '성경일독 해제'); }
-  else { b.done[name] = true; addCredits(m, 5, '성경일독 ' + name); }
+  var b = bibleOf(m), tot = bibleTotalCh(name);
+  if(b.done[name]){
+    delete b.done[name];
+    delete b.ch[name];
+    addCredits(m, -5, '성경일독 해제');
+  } else {
+    b.done[name] = true;
+    b.ch[name] = {};
+    for(var c = 1; c <= tot; c++) b.ch[name][c] = true;
+    addCredits(m, 5, '성경일독 ' + name);
+  }
+  b.updatedAt = new Date().toISOString();
+  save();
+  render();
+  if(openId) renderDrawer();
+  if(isMemberMode()) renderMember();
+  paintBible();
+}
+function toggleBibleChapter(name, chNum){
+  var m = DB.members.filter(function(x){ return x.id === bibleMemberId; })[0];
+  if(!m) return;
+  var b = bibleOf(m), tot = bibleTotalCh(name);
+  if(!tot) return;
+  var wasDone = !!b.done[name];
+  if(wasDone){
+    /* 완독 상태였다면 모든 장을 채워둔 뒤 해당 장만 뺀다 */
+    b.ch[name] = {};
+    for(var c = 1; c <= tot; c++) b.ch[name][c] = true;
+    delete b.done[name];
+  }
+  if(!b.ch[name] || typeof b.ch[name] !== 'object') b.ch[name] = {};
+  if(b.ch[name][chNum]) delete b.ch[name][chNum];
+  else b.ch[name][chNum] = true;
+  var cnt = 0;
+  for(var k = 1; k <= tot; k++){ if(b.ch[name][k]) cnt++; }
+  var nowDone = cnt >= tot;
+  if(nowDone && !wasDone){
+    b.done[name] = true;
+    addCredits(m, 5, '성경일독 ' + name);
+    toast(name + ' ' + tot + '장 완독! (+5 크레딧)');
+  } else if(!nowDone && wasDone){
+    delete b.done[name];
+    addCredits(m, -5, '성경일독 해제');
+  }
   b.updatedAt = new Date().toISOString();
   save();
   render();
@@ -4670,6 +4799,95 @@ var MUSIC = (function(){
   return { start:start, stop:stop, isOn:function(){ return playing; }, muted:function(){ return !AC; } };
 })();
 
+/* v8 — CCM Jazz Synth (Fmaj9 -> Em7 -> Dm9 -> Cmaj9) + 스노우 BGM 전환 */
+var CCM_MUSIC = (function(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null, playing = false, timer = null, step = 0, track = 'ccm';
+  var CHORDS = [
+    [174.61, 220.00, 261.63, 329.63, 392.00], /* Fmaj9 */
+    [164.81, 196.00, 246.94, 293.66, 392.00], /* Em7 */
+    [146.83, 174.61, 220.00, 261.63, 329.63], /* Dm9 */
+    [130.81, 164.81, 196.00, 246.94, 293.66]  /* Cmaj9 */
+  ];
+  function init(){
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    if(!ctx){
+      if(!AC) return false;
+      try{ ctx = new AC(); }catch(e){ return false; }
+    }
+    if(ctx.state === 'suspended'){
+      try{ ctx.resume(); }catch(e){}
+    }
+    try{
+      var a = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+      a.volume = 0.01;
+      var p = a.play();
+      if(p && p.catch) p.catch(function(){});
+    }catch(e){}
+    return true;
+  }
+  function playNote(freq, startTime, duration, velocity){
+    var osc = ctx.createOscillator();
+    var overtone = ctx.createOscillator();
+    var gain = ctx.createGain();
+    var filter = ctx.createBiquadFilter();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, startTime);
+    var overtoneGain = ctx.createGain();
+    overtoneGain.gain.setValueAtTime(0.16, startTime);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1150, startTime);
+    filter.frequency.exponentialRampToValueAtTime(420, startTime + duration);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(velocity, startTime + 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(filter);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    overtone.start(startTime);
+    osc.stop(startTime + duration + 0.1);
+    overtone.stop(startTime + duration + 0.1);
+  }
+  function scheduleChord(){
+    if(!playing || !ctx) return;
+    var now = ctx.currentTime;
+    var chord = CHORDS[step % CHORDS.length];
+    for(var idx = 0; idx < chord.length; idx++){
+      playNote(chord[idx], now + idx * 0.085, 3.6, 0.11);
+    }
+    var topNote = chord[chord.length - 1] * 2;
+    playNote(topNote, now + 1.8, 2.2, 0.075);
+    step++;
+    timer = setTimeout(scheduleChord, 3600);
+  }
+  function start(){
+    if(track === 'snow') return MUSIC.start();
+    if(!init()) return false;
+    playing = true;
+    scheduleChord();
+    return true;
+  }
+  function stop(){
+    playing = false;
+    if(timer){ clearTimeout(timer); timer = null; }
+    MUSIC.stop();
+  }
+  function isOn(){ return track === 'snow' ? MUSIC.isOn() : playing; }
+  function setTrack(t){
+    var wasOn = isOn();
+    stop();
+    track = (t === 'snow') ? 'snow' : 'ccm';
+    if(wasOn) start();
+  }
+  function getTrack(){ return track; }
+  return { start:start, stop:stop, isOn:isOn, setTrack:setTrack, getTrack:getTrack };
+})();
+
 /* ---------- v2 바인딩: 보기 전환 · 보안 · 화면 가리기 ---------- */
 document.getElementById('modePastor').onclick = function(){
   if(isMemberMode()) exitMemberMode(); else toast('이미 목회자 보기입니다.');
@@ -4679,27 +4897,51 @@ document.getElementById('modeMember').onclick = function(){
 };
 document.getElementById('btnBlur').onclick = function(){ setBlur(true); };
 var musicBtn = document.getElementById('btnMusic');
+var bgmToggleBtn = document.getElementById('bgmToggle');
+var bgmStatusEl = document.getElementById('bgmStatus');
+var bgmTrackBtn = document.getElementById('bgmTrackBtn');
 function paintMusic(){
-  if(!musicBtn) return;
-  var on = MUSIC.isOn();
-  musicBtn.classList.toggle('on', on);
-  musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  musicBtn.textContent = on ? '🎵 스노우 BGM' : '❄️ 스노우 BGM';
-  musicBtn.title = on ? '스노우 배경음을 곧바로 끕니다' : '눈 내리는 겨울 감성의 스노우 BGM을 켭니다 (외부 요청 0건)';
+  var on = CCM_MUSIC.isOn();
+  var tr = CCM_MUSIC.getTrack();
+  var name = tr === 'snow' ? '스노우 BGM' : 'CCM Jazz BGM';
+  if(musicBtn){
+    musicBtn.classList.toggle('on', on);
+    musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    musicBtn.textContent = on ? ('🎵 ' + name) : ('🎹 ' + name);
+    musicBtn.title = on ? (name + '을 끕니다') : (name + '을 켭니다 (외부 요청 0건)');
+  }
+  if(bgmToggleBtn){
+    bgmToggleBtn.classList.toggle('playing', on);
+    bgmToggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  if(bgmStatusEl){
+    bgmStatusEl.textContent = name + (on ? ' · ON' : ' · OFF');
+  }
+  if(bgmTrackBtn){
+    bgmTrackBtn.textContent = tr === 'snow' ? '🎹 재즈' : '❄️ 스노우';
+    bgmTrackBtn.title = tr === 'snow' ? 'CCM Jazz BGM으로 전환' : '스노우 BGM으로 전환';
+  }
 }
-if(musicBtn){
-  musicBtn.onclick = function(){
-    if(MUSIC.isOn()){
-      MUSIC.stop();
-    } else if(!MUSIC.start()){
-      toast('이 브라우저에서는 소리를 켤 수 없습니다.');
-    } else {
-      toast('스노우 BGM을 켰습니다. 소리가 작으면 기기 음량·무음 모드를 확인해 주세요.');
-    }
-    paintMusic();
-  };
+function toggleMusicAll(){
+  if(CCM_MUSIC.isOn()){
+    CCM_MUSIC.stop();
+  } else if(!CCM_MUSIC.start()){
+    toast('이 브라우저에서는 소리를 켤 수 없습니다.');
+  } else {
+    var name = CCM_MUSIC.getTrack() === 'snow' ? '스노우 BGM' : 'CCM Jazz BGM';
+    toast(name + '을 켰습니다. 소리가 작으면 기기 음량·무음 모드를 확인해 주세요.');
+  }
   paintMusic();
 }
+if(musicBtn) musicBtn.onclick = toggleMusicAll;
+if(bgmToggleBtn) bgmToggleBtn.onclick = toggleMusicAll;
+if(bgmTrackBtn){
+  bgmTrackBtn.onclick = function(){
+    CCM_MUSIC.setTrack(CCM_MUSIC.getTrack() === 'snow' ? 'ccm' : 'snow');
+    paintMusic();
+  };
+}
+paintMusic();
 document.getElementById('btnSecurity').onclick = securityModal;
 document.getElementById('btnBible').onclick = function(){ openBible(); };
 document.getElementById('btnNoti').onclick = function(){ toggleNoti(); };
@@ -4755,10 +4997,15 @@ document.getElementById('wSelfCard').onclick = function(){ openSelfCare(); };
 initDash();
 document.getElementById('btnSelf').onclick = function(){ openSelfCare(); };
 document.getElementById('modal').addEventListener('click', function(e){
+  var bch = e.target.closest ? e.target.closest('[data-bch]') : null;
+  if(bch && bibleBookName){ toggleBibleChapter(bibleBookName, Number(bch.getAttribute('data-bch'))); return; }
+  var bkAll = e.target.closest ? e.target.closest('[data-bk-all]') : null;
+  if(bkAll){ toggleBibleBook(bkAll.getAttribute('data-bk-all')); return; }
+  if(e.target.closest && e.target.closest('[data-bk-back]')){ bibleBookName = ''; paintBible(); return; }
   var bk = e.target.closest ? e.target.closest('[data-bk]') : null;
-  if(bk){ toggleBibleBook(bk.getAttribute('data-bk')); return; }
+  if(bk){ bibleBookName = bk.getAttribute('data-bk'); paintBible(); return; }
   var tab = e.target.closest ? e.target.closest('[data-btab]') : null;
-  if(tab){ paintBible(tab.getAttribute('data-btab')); return; }
+  if(tab){ bibleBookName = ''; paintBible(tab.getAttribute('data-btab')); return; }
   if(e.target.closest && e.target.closest('[data-bclose]')) document.getElementById('modal').classList.remove('show');
   if(e.target.closest && e.target.closest('[data-bclose2]')){ stopMedit(); document.getElementById('modal').classList.remove('show'); }
   var mo = e.target.closest ? e.target.closest('[data-mood]') : null;
@@ -5066,5 +5313,17 @@ document.addEventListener('pointerdown', function(){ ALERT.prime(); }, {once:tru
 render();
 })();
 </script>
+<div class="bgm-dock" role="region" aria-label="배경음악 플레이어">
+  <button id="bgmToggle" class="bgm-player" type="button" aria-label="CCM Jazz BGM 재생 및 정지" aria-pressed="false">
+    <span class="equalizer" aria-hidden="true">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </span>
+    <span class="bgm-label" id="bgmStatus">CCM Jazz BGM · OFF</span>
+  </button>
+  <button id="bgmTrackBtn" class="bgm-track-btn" type="button">❄️ 스노우</button>
+</div>
 </body>
 </html>
