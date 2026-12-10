@@ -1321,11 +1321,21 @@ h1,h2,h3,h4{letter-spacing:-.025em}
 .chip.active .n{background:rgba(255,255,255,.24);color:#fff}
 
 /* ---------- 히어로 · 통계 ---------- */
-.hero{padding:8px 2px 20px;gap:18px 26px}
-.hero-banner{border-radius:24px;border:1px solid rgba(27,67,50,.1);background:#EDF4EC;
-  box-shadow:0 1px 2px rgba(27,67,50,.04), 0 18px 40px rgba(27,67,50,.12)}
+.hero{display:block;padding:6px 2px 22px}
+.hero-main{display:flex;align-items:center;gap:34px;flex-wrap:wrap;margin-top:18px}
+.hero-text{flex:1 1 420px;min-width:0}
+.hero-banner{
+  flex:0 1 520px;width:100%;max-width:520px;min-height:0;aspect-ratio:4/3;
+  border-radius:26px;border:1px solid rgba(27,67,50,.1);
+  background-color:#EDF4EC;
+  background-image:url('./hero-church.jpg');
+  background-size:cover;background-position:center 38%;background-repeat:no-repeat;
+  box-shadow:0 1px 2px rgba(27,67,50,.04), 0 22px 48px rgba(27,67,50,.16);
+}
+.hero-banner svg.hb-scene{display:none}
+.hero-banner .hb-snow{display:none}
 .hero-banner:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(180deg,rgba(250,247,242,0) 45%,rgba(27,67,50,.14) 100%)}
+  background:linear-gradient(180deg,rgba(250,247,242,0) 55%,rgba(27,67,50,.16) 100%)}
 .hero-badge{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   border:1px solid rgba(201,147,66,.4);color:#7A5518;font-weight:800;font-size:12px;padding:6px 12px;
   box-shadow:0 6px 16px rgba(27,67,50,.12)}
@@ -1559,9 +1569,11 @@ html[data-layout="mobile"] .dash{grid-template-columns:repeat(2,minmax(0,1fr));g
 html[data-layout="mobile"] .w-card{padding:11px 12px}
 html[data-layout="mobile"] .w-big{font-size:22px}
 html[data-layout="mobile"] .w-top b{font-size:19px}
-html[data-layout="mobile"] .hero{flex-direction:column;align-items:stretch;gap:14px;padding:4px 0 16px}
-html[data-layout="mobile"] .hero-banner{aspect-ratio:auto;height:172px;border-radius:20px}
-html[data-layout="mobile"] .hero-copy{flex:1 1 auto}
+html[data-layout="mobile"] .hero{flex-direction:column;align-items:stretch;gap:0;padding:4px 0 16px}
+html[data-layout="mobile"] .hero-main{flex-direction:column;align-items:stretch;gap:14px;margin-top:14px}
+html[data-layout="mobile"] .hero-banner{order:-1;flex:0 0 auto;max-width:none;width:100%;aspect-ratio:auto;height:208px;
+  border-radius:20px;background-position:center 34%}
+html[data-layout="mobile"] .hero-text{flex:1 1 auto}
 html[data-layout="mobile"] .hero h2{font-size:21px}
 html[data-layout="mobile"] .hero p{font-size:13px;margin-top:7px}
 html[data-layout="mobile"] .hero-stats{width:100%;gap:8px}
@@ -1702,25 +1714,27 @@ html[data-layout="mobile"] .pwa-fab{display:inline-flex;position:fixed;right:cal
         <button class="w-card" id="wSelfCard" type="button" aria-label="하루 점검 열기"></button>
       </div>
     </div>
-    <div class="hero-banner" id="heroBanner" role="img" aria-label="목사님과 성도가 함께 걷는 심방길 일러스트"></div>
-    <div class="hero-copy">
-      <div class="today-chip" id="todayChip"><span class="dot"></span>오늘</div>
-      <h2>이번 주, 누구를 만나야 할까요?</h2>
-      <p>카드를 누르면 직전 심방 메모와 진행 중인 기도제목을 한 화면에서 확인할 수 있습니다.</p>
-    </div>
-    <div class="hero-stats">
-      <div class="stat">
-        <div class="k">전체 성도</div>
-        <div class="v" id="statAll">0</div>
+    <div class="hero-main">
+      <div class="hero-text">
+        <div class="today-chip" id="todayChip"><span class="dot"></span>오늘</div>
+        <h2>이번 주, 누구를 만나야 할까요?</h2>
+        <p>카드를 누르면 직전 심방 메모와 진행 중인 기도제목을 한 화면에서 확인할 수 있습니다.</p>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="k">전체 성도</div>
+            <div class="v" id="statAll">0</div>
+          </div>
+          <div class="stat alert">
+            <div class="k">미심방 30일+</div>
+            <div class="v" id="statDue">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">진행 중 기도제목</div>
+            <div class="v" id="statPrayer">0</div>
+          </div>
+        </div>
       </div>
-      <div class="stat alert">
-        <div class="k">미심방 30일+</div>
-        <div class="v" id="statDue">0</div>
-      </div>
-      <div class="stat">
-        <div class="k">진행 중 기도제목</div>
-        <div class="v" id="statPrayer">0</div>
-      </div>
+      <div class="hero-banner" id="heroBanner" role="img" aria-label="목사님과 성도가 함께 예배하는 따뜻한 교회 일러스트"></div>
     </div>
   </div>
 

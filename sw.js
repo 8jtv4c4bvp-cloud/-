@@ -6,6 +6,7 @@
    - 앱 껍데기(HTML·manifest·아이콘)를 미리 받아 두어 오프라인에서도 그대로 열린다.
    - 기록은 원래부터 localStorage 에만 있으므로, 여기서 서버로 보내는 것은 없다.
    - 위로·도전 말씀의 그림은 HTML 안에 든 SVG라 이미지 요청도 없다.
+   - 히어로 배너 사진(hero-church.jpg)도 함께 캐시해 오프라인에서도 보인다.
    - 캐시 버전을 바꾸면 다음 방문 때 새 버전으로 교체된다. */
 
 var CACHE = 'simbangnote-v13';
@@ -15,6 +16,7 @@ var PRECACHE = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
+  './hero-church.jpg',
   './jazz-bgm.mp3'
 ];
 
