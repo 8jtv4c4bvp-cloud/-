@@ -6,7 +6,7 @@
    - 위로·도전 말씀의 그림은 HTML 안에 든 SVG라 이미지 요청도 없다.
    - 캐시 버전을 바꾸면 다음 방문 때 새 버전으로 교체된다. */
 
-var CACHE = 'simbangnote-v6';
+var CACHE = 'simbangnote-v7';
 var PRECACHE = [
   './',
   './index.html',

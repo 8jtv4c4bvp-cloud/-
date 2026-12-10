@@ -1129,7 +1129,7 @@ body[data-typefont="large"] .stat .v{font-size:20px}
       </div>
       <div class="sub-actions">
         <button class="btn small" id="btnBlur" type="button" title="성도 이름·메모·대화를 즉시 흐리게 가립니다">🙈 화면 가리기</button>
-        <button class="btn small" id="btnMusic" type="button" aria-pressed="false" title="카페에서 흘러나오는 듯한 재즈 피아노를 켭니다 (외부 요청 0건)">☕ 재즈 BGM</button>
+        <button class="btn small" id="btnMusic" type="button" aria-pressed="false" title="눈 내리는 겨울 감성의 스노우 BGM을 켭니다 (외부 요청 0건)">❄️ 스노우 BGM</button>
         <button class="btn small" id="btnSecurity" type="button" title="4자리 PIN 잠금을 설정합니다">🔒 보안 · PIN</button>
         <button class="btn small" id="btnNewWindow" type="button" title="성도 쪽지 화면을 새 창으로 엽니다">↗ 성도 쪽지 새 창</button>
         <span class="live-chip" id="liveChip" title="같은 브라우저의 두 탭이 실시간으로 연결됩니다"><span class="d"></span>실시간 연결</span>
@@ -4468,25 +4468,36 @@ document.getElementById('btnSample').onclick = function(){
 };
 
 /* =========================================================
-   v4 — 잔잔한 카페 재즈 배경음 (Web Audio API)
+   v7 — 겨울 눈 내리는 스노우 BGM (Web Audio API)
    - 버튼을 눌렀을 때만 소리가 난다(자동재생 정책 준수).
-   - 오디오 파일 없이 Dm9–G13–Cmaj9–Am9(ii–V–I–vi) 진행을
-     로즈(일렉트릭 피아노) 느낌의 신스로 만들어 낸다.
-   - 따뜻한 로우패스 · 미세한 트레몰로 · 짧은 코러스,
-     워킹 베이스와 아주 약한 브러시 노이즈로 카페 분위기를 낸다.
+   - 오디오 파일 없이 Cmaj9–Am9–Fmaj7–G13 겨울 화성 위에
+     맑은 눈송이(첼레스타·글로켄슈필) 멜로디 8마디를 얹어
+     누구나 바로 '스노우' 분위기를 느낄 수 있게 만든다.
    - 외부 요청 0건.
    ========================================================= */
 var MUSIC = (function(){
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null, master = null, trem = null, timer = null, playing = false;
   var nextBar = 0, bar = 0, noiseBuf = null;
-  var BPM = 74, BEAT = 60 / BPM;      /* 한 박자 약 0.81초 */
-  /* ii–V–I–vi : Dm9 → G13 → Cmaj9 → Am9 (피아노 보이싱 + 워킹 베이스) */
+  var BPM = 76, BEAT = 60 / BPM;      /* 한 박자 약 0.79초 */
+  /* 겨울 스노우 진행 8마디 (Cmaj9 → Am9 → Fmaj7 → G6 → Em7 → Am9 → Dm9 → G13) */
   var CHORDS = [
-    {name:'Dm9',   keys:[146.83, 174.61, 220.00, 261.63, 329.63], bass:[73.42, 87.31, 98.00, 110.00]},
-    {name:'G13',   keys:[196.00, 246.94, 293.66, 349.23, 329.63], bass:[98.00, 123.47, 138.59, 98.00]},
-    {name:'Cmaj9', keys:[130.81, 164.81, 196.00, 246.94, 293.66], bass:[65.41, 82.41, 98.00, 110.00]},
-    {name:'Am9',   keys:[110.00, 130.81, 164.81, 196.00, 246.94], bass:[55.00, 65.41, 82.41, 98.00]}
+    {name:'Cmaj9', keys:[130.81, 164.81, 196.00, 246.94, 293.66], bass:[65.41, 98.00],
+     mel:[[0, 659.25, 0.9], [1, 587.33, 0.9], [2, 523.25, 1.4], [3.5, 587.33, 0.5]]},
+    {name:'Am9',   keys:[110.00, 130.81, 164.81, 196.00, 246.94], bass:[55.00, 82.41],
+     mel:[[0, 659.25, 1.0], [1, 783.99, 0.9], [2, 659.25, 1.6]]},
+    {name:'Fmaj7', keys:[174.61, 220.00, 261.63, 329.63],         bass:[87.31, 65.41],
+     mel:[[0, 587.33, 0.9], [1, 523.25, 0.9], [2, 440.00, 1.4], [3.5, 523.25, 0.5]]},
+    {name:'G6',    keys:[196.00, 246.94, 293.66, 329.63],         bass:[98.00, 73.42],
+     mel:[[0, 587.33, 1.4], [2, 493.88, 1.6]]},
+    {name:'Em7',   keys:[164.81, 196.00, 246.94, 293.66],         bass:[82.41, 98.00],
+     mel:[[0, 783.99, 0.9], [1, 659.25, 0.9], [2, 587.33, 1.4], [3.5, 659.25, 0.5]]},
+    {name:'Am9',   keys:[110.00, 130.81, 164.81, 196.00, 246.94], bass:[55.00, 82.41],
+     mel:[[0, 523.25, 1.0], [1, 587.33, 0.9], [2, 659.25, 1.6]]},
+    {name:'Dm9',   keys:[146.83, 174.61, 220.00, 261.63, 329.63], bass:[73.42, 110.00],
+     mel:[[0, 587.33, 0.9], [1, 523.25, 0.9], [2, 440.00, 1.0], [3, 493.88, 0.9]]},
+    {name:'G13',   keys:[196.00, 246.94, 293.66, 349.23, 329.63], bass:[98.00, 73.42],
+     mel:[[0, 523.25, 2.2], [2.5, 587.33, 0.7], [3.25, 659.25, 0.7]]}
   ];
 
   function ensure(){
@@ -4571,27 +4582,43 @@ var MUSIC = (function(){
     src.start(at); src.stop(at + 0.22);
   }
 
+  /* 맑은 스노우 벨(첼레스타) 멜로디음 */
+  function snowNote(freq, at, dur, vol){
+    var o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+    var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 2;
+    var g2 = ctx.createGain(); g2.gain.value = 0.22;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.28), at + dur * 0.65);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(trem);
+    o1.start(at); o2.start(at);
+    o1.stop(at + dur + 0.05); o2.stop(at + dur + 0.05);
+  }
   function schedule(){
     if(!ctx || !playing) return;
     var horizon = ctx.currentTime + 1.2;
     while(nextBar < horizon){
       var ch = CHORDS[bar % CHORDS.length];
       var t0 = nextBar;
-      /* 피아노 컴핑 — 첫 박에 코드, 2.5박에 살짝 올린 스탭 */
+      /* 따뜻한 피아노 반주 아르페지오 */
       for(var k = 0; k < ch.keys.length; k++){
-        epNote(ch.keys[k], t0 + k * 0.006, 2.1, k === 0 ? 0.17 : 0.14);
+        epNote(ch.keys[k], t0 + k * 0.09, 2.3, k === 0 ? 0.13 : 0.105);
       }
-      for(var j = 2; j < ch.keys.length; j++){
-        epNote(ch.keys[j] * 2, t0 + 2.5 * BEAT, 0.9, 0.08);
+      /* 맑은 스노우 멜로디 라인 */
+      if(ch.mel){
+        for(var m = 0; m < ch.mel.length; m++){
+          var nt = ch.mel[m];
+          snowNote(nt[1], t0 + nt[0] * BEAT, nt[2] * BEAT * 1.15, 0.22);
+        }
       }
-      /* 워킹 베이스 — 네 박 */
-      for(var b = 0; b < 4; b++){
-        bassNote(ch.bass[b], t0 + b * BEAT, BEAT * 0.92, 0.20);
-      }
-      /* 브러시 — 2·4박에 연하게, 2.5박에 고스트 */
-      brush(t0 + 1 * BEAT, 0.045);
-      brush(t0 + 3 * BEAT, 0.038);
-      brush(t0 + 2.5 * BEAT, 0.022);
+      /* 포근한 2박 베이스 */
+      bassNote(ch.bass[0], t0, BEAT * 1.85, 0.18);
+      bassNote(ch.bass[1], t0 + 2 * BEAT, BEAT * 1.85, 0.15);
+      /* 눈송이처럼 가벼운 셰이커/브러시 */
+      brush(t0 + 1 * BEAT, 0.025);
+      brush(t0 + 3 * BEAT, 0.022);
       nextBar += 4 * BEAT;
       bar++;
     }
@@ -4657,8 +4684,8 @@ function paintMusic(){
   var on = MUSIC.isOn();
   musicBtn.classList.toggle('on', on);
   musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  musicBtn.textContent = on ? '🎵 재즈 BGM' : '☕ 재즈 BGM';
-  musicBtn.title = on ? '재즈 배경음을 곧바로 끕니다' : '카페에서 흘러나오는 듯한 재즈 피아노를 켭니다 (외부 요청 0건)';
+  musicBtn.textContent = on ? '🎵 스노우 BGM' : '❄️ 스노우 BGM';
+  musicBtn.title = on ? '스노우 배경음을 곧바로 끕니다' : '눈 내리는 겨울 감성의 스노우 BGM을 켭니다 (외부 요청 0건)';
 }
 if(musicBtn){
   musicBtn.onclick = function(){
@@ -4667,7 +4694,7 @@ if(musicBtn){
     } else if(!MUSIC.start()){
       toast('이 브라우저에서는 소리를 켤 수 없습니다.');
     } else {
-      toast('재즈 BGM을 켰습니다. 소리가 작으면 기기 음량·무음 모드를 확인해 주세요.');
+      toast('스노우 BGM을 켰습니다. 소리가 작으면 기기 음량·무음 모드를 확인해 주세요.');
     }
     paintMusic();
   };
