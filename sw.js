@@ -1,10 +1,11 @@
-/* 심방노트 Service Worker (v3 — 위로·도전 말씀 · 내장 그림 카드 · 쪽지·실시간 대화 · 화면 가리기 · PIN 잠금)
+/* 심방노트 Service Worker (v4 — 목사·성도 캐릭터 · 도전 크레딧 · 카페 쿠폰 · 네이버 지도 장소 공유
+   - 앞선 v3 기능(위로·도전 말씀 · 쪽지·실시간 대화 · 화면 가리기 · PIN 잠금)을 그대로 포함한다.
    - 앱 껍데기(HTML·manifest·아이콘)를 미리 받아 두어 오프라인에서도 그대로 열린다.
    - 기록은 원래부터 localStorage 에만 있으므로, 여기서 서버로 보내는 것은 없다.
    - 위로·도전 말씀의 그림은 HTML 안에 든 SVG라 이미지 요청도 없다.
    - 캐시 버전을 바꾸면 다음 방문 때 새 버전으로 교체된다. */
 
-var CACHE = 'simbangnote-v3';
+var CACHE = 'simbangnote-v4';
 var PRECACHE = [
   './',
   './index.html',
