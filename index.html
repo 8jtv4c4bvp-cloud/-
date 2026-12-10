@@ -2392,9 +2392,10 @@ function placeCardHtml(p){
       '<div class="place-name">' + esc(p.name || '장소') + '</div>' +
       (p.when ? '<div class="place-when">🕒 ' + esc(p.when) + '</div>' : '') +
       (p.memo ? '<div class="place-memo">' + esc(p.memo) + '</div>' : '') +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;align-items:center">' +
         '<a class="place-go" href="' + esc(nUrl) + '" target="_blank" rel="noopener">네이버 지도 ↗</a>' +
         '<a class="place-go" href="' + esc(kUrl) + '" target="_blank" rel="noopener" style="color:#8A611F">카카오맵 ↗</a>' +
+        '<button type="button" class="place-go" data-kakao-share="' + esc(p.name || '장소') + '" data-kurl="' + esc(kUrl) + '" data-nurl="' + esc(nUrl) + '" data-when="' + esc(p.when || '') + '" data-memo="' + esc(p.memo || '') + '" style="background:#FEE500;color:#191919;border:0;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer">💬 카톡 공유</button>' +
       '</div>' +
     '</div></div>';
 }
@@ -5070,10 +5071,6 @@ function paintMusic(){
     bgmTrackBtn.title = '다른 BGM 곡으로 전환';
   }
 }
-if(audioEl){
-  audioEl.addEventListener('play', paintMusic);
-  audioEl.addEventListener('pause', paintMusic);
-}
 function toggleMusicAll(){
   if(CCM_MUSIC.isOn()){
     CCM_MUSIC.stop();
@@ -5504,6 +5501,31 @@ function openRolePicker(){
 
 /* 첫 터치/클릭에 오디오를 깨워 둔다 (긴급 알림음이 바로 울리도록) */
 document.addEventListener('pointerdown', function(){ ALERT.prime(); }, {once:true, passive:true});
+
+document.addEventListener('click', function(e){
+  var ks = e.target && e.target.closest ? e.target.closest('[data-kakao-share]') : null;
+  if(!ks) return;
+  var nm = ks.getAttribute('data-kakao-share') || '심방 모임 장소';
+  var kUrl = ks.getAttribute('data-kurl') || kakaoMapUrl(nm);
+  var nUrl = ks.getAttribute('data-nurl') || naverMapUrl(nm);
+  var wh = ks.getAttribute('data-when') || '';
+  var mm = ks.getAttribute('data-memo') || '';
+  var lines = ['📍 [심방노트 모임 장소] ' + nm];
+  if(wh) lines.push('🕒 ' + wh);
+  if(mm) lines.push('📝 ' + mm);
+  lines.push('카카오맵: ' + kUrl);
+  lines.push('네이버지도: ' + nUrl);
+  var text = lines.join('\n');
+  if(navigator.share){
+    navigator.share({ title: '심방 모임 장소 · ' + nm, text: text, url: kUrl }).catch(function(){});
+  } else if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast('장소 안내와 지도 링크가 복사되었습니다. 카카오톡에 붙여넣어 보내세요!');
+    }).catch(function(){ toast('복사에 실패했습니다. 지도 링크를 길게 눌러 복사해 주세요.'); });
+  } else {
+    toast('지도 링크를 길게 눌러 복사한 뒤 카카오톡에 붙여넣어 주세요.');
+  }
+});
 
 render();
 })();
