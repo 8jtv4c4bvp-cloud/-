@@ -1,0 +1,98 @@
+/* 심방노트 Service Worker
+   - 앱 껍데기(HTML·manifest·아이콘)를 미리 받아 두어 오프라인에서도 그대로 열린다.
+   - 기록은 원래부터 localStorage 에만 있으므로, 여기서 서버로 보내는 것은 없다.
+   - 캐시 버전을 바꾸면 다음 방문 때 새 버전으로 교체된다. */
+
+var CACHE = 'simbangnote-v1';
+var PRECACHE = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      // 한 파일이 없더라도 나머지 캐시는 살린다.
+      return Promise.all(
+        PRECACHE.map(function (url) {
+          return cache.add(new Request(url, { cache: 'reload' })).catch(function () {});
+        })
+      );
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.map(function (k) {
+          if (k !== CACHE) return caches.delete(k);
+        })
+      );
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+self.addEventListener('message', function (event) {
+  if (event.data === 'skipWaiting') self.skipWaiting();
+});
+
+self.addEventListener('fetch', function (event) {
+  var req = event.request;
+  if (req.method !== 'GET') return;
+
+  var url;
+  try {
+    url = new URL(req.url);
+  } catch (e) {
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // 외부 요청은 건드리지 않는다.
+
+  // 페이지 이동: 네트워크 우선, 실패하면 캐시(앱 껍데기)로 연다.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match('./index.html') || caches.match('./');
+        });
+      })
+    );
+    return;
+  }
+
+  // 그 밖의 같은 출처 자원: 캐시 우선, 뒤에서 조용히 갱신.
+  event.respondWith(
+    caches.match(req).then(function (hit) {
+      if (hit) {
+        fetch(req).then(function (res) {
+          if (res && res.status === 200) {
+            caches.open(CACHE).then(function (c) { c.put(req, res); });
+          }
+        }).catch(function () {});
+        return hit;
+      }
+      return fetch(req).then(function (res) {
+        if (res && res.status === 200 && res.type === 'basic') {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match('./index.html');
+      });
+    })
+  );
+});
