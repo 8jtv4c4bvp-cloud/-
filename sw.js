@@ -1,4 +1,6 @@
-/* 심방노트 Service Worker (v13 — 트렌디 UI 리뉴얼 · 💻PC용/📱모바일용 화면 전환
+/* 심방노트 Service Worker (v14 — 🛡️ 소속 교단·교회 인증 · ✉️문자/💬카톡 바로 보내기
+   - BGM 5곡(재즈 MP3 · 묵상 CCM 피아노 MP3 · 트리오 · CCM Jazz · 스노우)
+   - v13의 트렌디 UI 리뉴얼 · 💻PC용/📱모바일용 화면 전환을 그대로 포함한다.
    - 따뜻한 아이보리·포레스트 그린·샴페인 골드 팔레트로 전체 화면을 다시 다듬었다.
    - 미니 대시보드 위젯 · 알림 센터 · 성경일독표 · 하루 점검
    - 목사·성도 캐릭터 · 도전 크레딧 · 카페 쿠폰 · 네이버 지도 장소 공유 · 긴급 SOS · 중보기도 포함
@@ -9,7 +11,7 @@
    - 히어로 배너 사진(hero-church.jpg)도 함께 캐시해 오프라인에서도 보인다.
    - 캐시 버전을 바꾸면 다음 방문 때 새 버전으로 교체된다. */
 
-var CACHE = 'simbangnote-v13';
+var CACHE = 'simbangnote-v14';
 var PRECACHE = [
   './',
   './index.html',
@@ -17,7 +19,9 @@ var PRECACHE = [
   './icon-192.png',
   './icon-512.png',
   './hero-church.jpg',
-  './jazz-bgm.mp3'
+  './jazz-bgm.mp3',
+  './meditation-piano.mp3',
+  './sower-bg.png'
 ];
 
 self.addEventListener('install', function (event) {
